@@ -35,9 +35,11 @@ import HolographicUniverse.RadialIntegrals
 import HolographicUniverse.SecondOrder
 import HolographicUniverse.BlueTilt
 import HolographicUniverse.Cascade
+import HolographicUniverse.Projection
 import HolographicUniverse.DarkRadiation
 import HolographicUniverse.Running
 import HolographicUniverse.Jeans
+import HolographicUniverse.JeansFluid
 import HolographicUniverse.Boost
 import HolographicUniverse.Golden
 public meta import Lean.Elab.Command
@@ -957,6 +959,34 @@ open WhiteHole
 /-- info: 'WhiteHole.tendsto_integral_spectralIndex_jeansBrane' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms tendsto_integral_spectralIndex_jeansBrane
+
+/-- info: 'WhiteHole.spectralIndex_thermalProjected_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms spectralIndex_thermalProjected_gt_one
+
+/-- info: 'WhiteHole.ObsData.not_fits_thermalProjected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ObsData.not_fits_thermalProjected
+
+/-- info: 'WhiteHole.ObsData.not_fits_cascade_projected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ObsData.not_fits_cascade_projected
+
+/-- info: 'WhiteHole.fluidGrowth_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fluidGrowth_spec
+
+/-- info: 'WhiteHole.tendsto_fluidProjected_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms tendsto_fluidProjected_atTop
+
+/-- info: 'WhiteHole.fluid_drop_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fluid_drop_lt
+
+/-- info: 'WhiteHole.tendsto_integral_spectralIndex_fluid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms tendsto_integral_spectralIndex_fluid
 
 /-- info: 'WhiteHole.runningIndex_boost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

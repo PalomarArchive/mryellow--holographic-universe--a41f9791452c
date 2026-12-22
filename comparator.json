@@ -8,9 +8,10 @@
     "HolographicUniverse.thermalM_lt_of_norm_lt",
     "HolographicUniverse.mRay_second_order",
     "HolographicUniverse.spectralIndex_thermal_gt_one",
+    "HolographicUniverse.spectralIndex_thermalProjected_gt_one",
     "HolographicUniverse.jeans_tilt_and_running",
-    "HolographicUniverse.spectralIndex_jeansProjected_above",
-    "HolographicUniverse.tilt_budget"
+    "HolographicUniverse.fluidGrowth_spec",
+    "HolographicUniverse.fluid_total_tilt"
   ],
   "definition_names": [
     "WhiteHole.zeta5",
@@ -23,8 +24,8 @@
     "WhiteHole.mRay",
     "WhiteHole.spectralIndex",
     "WhiteHole.runningIndex",
-    "WhiteHole.jeansGrowthExact",
-    "WhiteHole.jeansProjected"
+    "WhiteHole.braneProjection",
+    "WhiteHole.fluidGrowth"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

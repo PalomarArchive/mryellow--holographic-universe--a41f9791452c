@@ -255,8 +255,9 @@ theorem thermalM_pos (κ : E4) : 0 < thermalM κ := by
 
 /-! ### The tilt -/
 
-/-- **The spectrum is blue at every scale.** For `P(k) = C·M(k/s)` with `C ≠ 0` and `s > 0`,
-`n_s(k) > 1` at every `k > 0`. -/
+/-- **The 4D thermal spectrum is blue at every scale.** For `P(k) = C·M(k/s)` with `C ≠ 0` and
+`s > 0`, `n_s(k) > 1` at every `k > 0`. This is `M` along a ray, before the projection of Eq. (48).
+`spectralIndex_thermalProjected_gt_one` is the brane spectrum. -/
 theorem spectralIndex_thermal_gt_one {C s k : ℝ} (hC : C ≠ 0) (hs : 0 < s) (hk : 0 < k) :
     1 < spectralIndex (fun k ↦ C * mRay (k / s)) k := by
   have hκ : 0 < k / s := div_pos hk hs

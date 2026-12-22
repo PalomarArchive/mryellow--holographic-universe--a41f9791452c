@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # The thermal integral `M(0) = 15 ζ(5)/π²` (ROADMAP M7.1)
 
-Eq. (46) of the paper defines, for `κ ∈ ℝ⁴`,
+Eq. (44) of the paper defines, for `κ ∈ ℝ⁴`,
 
   `M(κ) = ∫ d⁴κ'/(2π)⁴ ω₊ω₋ [1/2 + n(ω₊)][1/2 + n(ω₋)]`,
   `ω_± = √(κ'² + κ²/4 ± κ·κ')`, `n(x) = 1/(eˣ - 1)`,
@@ -33,7 +33,7 @@ So `thermalM 0` is the paper's `M(0)`.
 * `eq48_leading_thermalM`: Eq. (48) at leading order with this `M(0)`, so the coefficient
   `25 ζ(5)/(3072π⁴)` no longer assumes the value of `M(0)`.
 
-The thermal correlator (39), from which Eq. (46) follows, is still a hypothesis (M7.4). The
+The thermal correlator (39), from which Eq. (44) follows, is still a hypothesis (M7.4). The
 behavior of `M(κ)` away from `κ = 0` is M7.3.
 -/
 
@@ -129,7 +129,7 @@ abbrev E4 := EuclideanSpace ℝ (Fin 4)
 noncomputable def omegaPM (sgn : ℝ) (κ κ' : E4) : ℝ :=
   √(‖κ'‖ ^ 2 + ‖κ‖ ^ 2 / 4 + sgn * inner ℝ κ κ')
 
-/-- **The thermal part of `M(κ)`, Eq. (46).** The integrand is
+/-- **The thermal part of `M(κ)`, Eq. (44).** The integrand is
 `ω₊ω₋ (n₊n₋ + (n₊ + n₋)/2)/(2π)⁴`: the product `ω₊ω₋ [1/2 + n₊][1/2 + n₋]` without its vacuum term
 `ω₊ω₋/4`. -/
 noncomputable def thermalM (κ : E4) : ℝ :=

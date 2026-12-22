@@ -12,13 +12,13 @@ Equation and section numbers refer to Pourhasan, Afshordi & Mann, arXiv:1309.148
 
 ## 1. Where we start
 
-### The simple model is already falsified
+### The simple model is a starting point
 
-The paper says so itself. At leading order Eq. (48) does not depend on `k`, so the model
-predicts an exactly scale-invariant spectrum, `n_s = 1`. Sec. 4 notes that the observed ~4%
-red tilt "is not predicted in our simple model". Sec. 5 says the model "is already ruled out by
-cosmological observations at >5σ level". With Planck 2018 (`n_s = 0.9649 ± 0.0042`) the
-tension is about 8σ.
+The paper does not claim that its simple model fits the observed tilt. At leading order Eq. (48)
+does not depend on `k`, so the model predicts an exactly scale-invariant spectrum, `n_s = 1`. Sec. 4
+notes that the observed ~4% red tilt "is not predicted in our simple model". Sec. 5 says the model
+"is already ruled out by cosmological observations at >5σ level". With Planck 2018 (`n_s = 0.9649 ±
+0.0042`) the tension is about 8σ.
 
 This is now a theorem (`ScaleInvariance.lean`, M7.2). `leading_order_ruled_out_planck2013` and
 `leading_order_ruled_out_planck2018` prove that the leading-order spectrum fits neither release,
@@ -31,32 +31,33 @@ The paper calls this "the most immediate phenomenological challenge for our scen
 **extended model** that produces a red tilt, and that extension then has to make further
 predictions. Pathway P1 below comes first, and is a gate for everything else.
 
-### Where G1 stands (2026-11-18)
+### Where G1 stands (2026-12-22)
 
-**G1 has failed for both of the paper's extensions** at linear order:
-- **P1 (Jeans instability)** fails on shape. For the unprojected spectrum this is proved in Lean
+**G1 is open.** The paper offers two extensions as speculation and does not compute them. At linear order:
+- **P1 (Jeans instability)** depends on how the modes start. From rest, a numerical search finds no fit.
+  From sound waves, `n_s`, its running and a range benchmark can each be within 2σ, for the growth alone. The unprojected exponential law is excluded in Lean
   (`planck2018Running_not_fits_jeans`). See P1 below.
-- **P2 (cascading gravity)** fails on sign. It is proved in Lean for every `M₆`
-  (`ObsData.not_fits_cascade`).
+- **P2 (cascading gravity)** fails on sign. It is proved in Lean for every `M₆`, given the linear cascade
+  factor (`ObsData.not_fits_cascade`, and on the brane `ObsData.not_fits_cascade_projected`).
 
-Three Lean results frame the situation:
-- The full thermal spectrum is blue at every scale (`ObsData.not_fits_thermal`).
-- So is the thermal spectrum times any nondecreasing factor (`ObsData.not_fits_thermal_mul`).
-- Any extension that fits must have `d ln G/d ln k < −0.0309` at the Planck 2018 pivot
-  (`planck2018_factor_slope`).
+Lean results that frame the situation:
+- The full thermal spectrum is blue at every scale, along a ray (`ObsData.not_fits_thermal`) and on
+  the brane (`ObsData.not_fits_thermalProjected`).
+- So is the thermal spectrum times any positive, differentiable, nondecreasing factor
+  (`ObsData.not_fits_thermal_mul`).
+- Before the projection, a factor `G` that fits must have `d ln G/d ln k < −0.0309` at the Planck 2018
+  pivot (`planck2018_factor_slope`).
+- A tilt that is a sum of power laws near the pivot, with red powers `≥ 2` and blue powers `≤ 2`, does not
+  fit `n_s` and its running together (P4, `planck2018Running_not_fits_local`): it has
+  `α_s ≤ 2(n_s − 1) ≤ −0.063`, and Planck 2018 measures `−0.0045 ± 0.0067`.
 
-A fourth result closes the class (P4): no **local** extension of the paper's static mechanism
-fits `n_s` and its running together (`planck2018Running_not_fits_local`). Local physics gives
-`α_s ≤ 2(n_s − 1) ≤ −0.063`; Planck 2018 measures `−0.0045 ± 0.0067`.
-
-`docs/NOTE.md`, Sec. 6, has the write-up of P1 and P2. What remains is outside the paper's
-mechanism: modes imprinted at different times, or scale-free long-range correlations (see P4).
+`docs/NOTE.md`, Sec. 6, has the write-up of P1 and P2.
 
 ### What the formalization already gives
 
 | Fact | Lean | Use for testing |
 |---|---|---|
-| `T_b/M₅ ≈ 0.171` is fixed by the CMB amplitude | `eq49`, `eq49_planck2013_sharp`, `eq49_planck2018` | One parameter is already used up by data. Planck 2013 gives `[0.17061, 0.17216]`; Planck 2018 gives `[0.1697, 0.17051]` |
+| `T_b/M₅ ≈ 0.171` is fixed by the CMB amplitude, in the simple model | `eq49`, `eq49_planck2013_sharp`, `eq49_planck2018` | One parameter is already used up by data. Planck 2013 gives `[0.17061, 0.17216]`; Planck 2018 gives `[0.1697, 0.17051]` |
 | `r_c = M₄²/(2M₅³) ≳ 3/H₀` | `rc_eq_planck`, `eq51` | Gravity changes at **Hubble** scales, not at short distances |
 | `ρ_BH ∝ a⁻⁴`, but suppressed | `rhoBH_scaling`, `BraneCosmology.darkRadiation_le`, `abs_deltaNeff_bbn` | Scales like radiation, but enters `H²` with weight `1/(r_c H)`, not `1`. BBN and `N_eff` cannot see it: `\|ΔN_eff\| ≤ 3×10⁻¹⁴` at BBN |
 | `𝒦 > 0` (closed slicing) | `BraneCosmology.K_pos` | Predicts `Ω_k < 0` |
@@ -69,12 +70,12 @@ mechanism: modes imprinted at different times, or scale-free long-range correlat
 |---|---|---|
 | `G_N` (`M₄`) | 4D Newton constant | measured |
 | `G_b` (`M₅`) | 5D gravitational constant | bounded: `M₅ ≤ 9 MeV` (Eq. 51, `eq51_numeric`), from `r_c ≳ 3/H₀` |
-| `T_b` | temperature of the brane's thermal atmosphere | fixed relative to `M₅` by `A_s` (Eq. 49) |
+| `T_b` | temperature of the brane's thermal atmosphere | fixed relative to `M₅` by `A_s` in the simple model (Eq. 49). An extension that changes the amplitude needs a new fit |
 | `𝒦`, i.e. `Ω_k` | spatial curvature | set by the parent's mass `M_*`: the paper's `−Ω_k ∼ M₅/M_*` (Sec. 5) holds at the start, when `H ∼ M₅`. Today, `−Ω_k ≈ 5×10⁻²²·(M_⊙/M_*)` for `M₅ = 9 MeV` (estimate, see O4) |
 | `r_h`, i.e. `μ` | bulk black-hole horizon / mass | free; enters through `ρ_BH` |
 | `ε` (Eq. 32) | allowed size of `ρ̃/ρ` | modeling choice, `~0.1` in the paper |
 | branch, orientation | `ρ̃_±`, normal orientation | normal branch preferred (no ghosts); orientation fixed by the sign of `ρ̃` (`orientation_iff`) |
-| *extension parameters* | whatever produces the red tilt | P1 (`τ`, `k_J`) and P2 (`M₆`, screening) both fail G1 at linear order. Any extension needs `d ln G/d ln k < −0.0309` at the pivot (`planck2018_factor_slope`), and a red tilt of power `p < 0.36` in `k` (`planck2018Running_not_fits_tilt`), which local physics does not give (P4) |
+| *extension parameters* | whatever produces the red tilt | P1 (`τ`, `k_J`, and the initial state of the modes) is open. P2 (`M₆`, screening) fails G1 at linear order. If the whole tilt at the pivot is a single red power of `k`, it needs `p < 0.36` (`planck2018Running_not_fits_tilt`) |
 
 ## 2. Catalogue of options
 
@@ -88,7 +89,7 @@ Verdicts:
 
 | # | Option | Verdict | Distinguishes from inflation? | Data | Starting effort |
 |---|---|---|---|---|---|
-| O1 | Spectral tilt `n_s` and its running | **Core** (gate). Fails for every local extension (P4) | Yes, through how the tilt arises and the running it implies | Planck, ACT, SPT, Simons Observatory | Theory: hard |
+| O1 | Spectral tilt `n_s` and its running | **Core** (gate). Open for P1; fails for P2 and for the power-law class P4 | Yes, through how the tilt arises and the running it implies | Planck, ACT, SPT, Simons Observatory | Theory: hard |
 | O2 | Primordial non-Gaussianity (`f_NL`, bispectrum shape) | **Core** | Probably: thermal correlators give a specific shape | Planck limits, future LSS surveys | Theory: hard |
 | O3 | Tensor-to-scalar ratio `r` | **Core** | Yes, if the model predicts `r ≈ 0` or a distinct tensor tilt | BICEP/Keck, LiteBIRD | Theory: medium |
 | O4 | Spatial curvature `Ω_k < 0`, together with large-scale anisotropy | **Not applicable** for a stellar-mass parent: `−Ω_k ≈ 5×10⁻²²·(M_⊙/M_*)` today (estimate) | Would, but is unobservable unless `M_* ≲ 10¹³ kg` | Planck + BAO (`|Ω_k| ≲ 0.002`), future 21 cm / LSS | Done (estimate) |
@@ -143,12 +144,12 @@ prediction. First check whether the closed slicing is essential or a choice: fla
 slicings exist, with planar and hyperbolic black branes.
 
 **O5, dark radiation and BBN.** *Update 2026-11-18: ruled out as a signal, in Lean
-(`DarkRadiation.lean`, see P3).* The bulk black hole enters `H²` with weight `1/(r_c H)`, not
-`1`, so `|ΔN_eff| ≤ 3×10⁻¹⁴` at BBN. The original note follows. It assumed the black hole
-would act like full-weight extra radiation, which is false. In the radiation era `ρ_BH/ρ` is constant, since both scale as
-`a⁻⁴` (`BraneCosmology.radiation_era_ratio`, M3.2). So the bulk black hole behaves like extra radiation at BBN and at
-recombination. It enters the expansion through the quadratic (26), not by simple addition, so
-work out the effective `ΔN_eff` through that equation.
+(`DarkRadiation.lean`, see P3).* The bulk black hole enters `H²` with weight `1/(r_c H)`, not `1`,
+so `|ΔN_eff| ≤ 3×10⁻¹⁴` at BBN. The original note follows. It assumed the black hole would act like
+full-weight extra radiation, which is false. In the radiation era `ρ_BH/ρ` is constant, since both
+scale as `a⁻⁴` (`BraneCosmology.radiation_era_ratio`, M3.2). So the bulk black hole behaves like
+extra radiation at BBN and at recombination. It enters the expansion through the quadratic (26), not
+by simple addition, so work out the effective `ΔN_eff` through that equation.
 
 **O10, charged and AdS bulks.** For any bulk, `|H² + 𝒦/a² − H_std²| ≤ (y² + y√(1 +
 |ρ_bulk|/ρ))H_std²` with `y = 1/(r_c H_std)` (`BulkCosmology.abs_frw_sub_le`). On the normal
@@ -196,7 +197,7 @@ Work in order. Do not spend effort past a gate that has not been passed.
 | Gate | Question | Passes when | Lean dependency |
 |---|---|---|---|
 | **G0** | Is the parameter region well defined? | The sign tension is resolved (done, M3.1) and the consistent (orientation, branch, `ρ_BH/ρ`) region is characterized across cosmic history (done, M3.2: `normal_branch_no_crossing`, `ratio_antitoneOn`, `matter_era_growth_le_small`). A fixed `ε = -1` excludes a realistic matter era, so the white-hole history needs `ε` to change, which is possible only on or inside the horizon (`sign_change_inside`). Whether `ε` may change is open | `M3.1`, `M3.2`, `M2` |
-| **G1** | Can an extension produce the observed tilt? | Some extension (P1) gives `n_s` within 2σ of the data without fine-tuning | `M7.2`, `M7.3` |
+| **G1** | Can an extension produce the observed tilt? | Some extension (P1) fits the measured spectrum, with `n_s` and its running within 2σ, without fine-tuning (decided with a likelihood) | `M7.2`, `M7.3` |
 | **G2** | Is the background consistent? | The extended model fits BBN, CMB and BAO at least as well as ΛCDM + `ΔN_eff` | `M4`, `M8` |
 | **G3** | Is there a distinct prediction? | At least one observable (O2–O7) differs from inflation + ΛCDM by more than the forecast error of an instrument operating in the next ~10 years | `M8.2` |
 | **G4** | Is it pre-registered? | The prediction and its falsification criterion are written down (and ideally posted) before the relevant data release | `M8.3` |
@@ -208,33 +209,33 @@ ruled out in this form. That is a legitimate result.
 
 ### P1: Red tilt from Jeans instability of the thermal atmosphere
 
-- **Status:** has code. **Dead in its linear form** (G1 fails); see
+- **Status:** has code. **Open**: the linear result depends on the initial state; see
   [`phenomenology/p1_jeans/README.md`](../phenomenology/p1_jeans/README.md)
 - **Hypothesis:** If the brane's thermal atmosphere is gravitationally Jeans-unstable below
   `k_J ≃ 0.2 T_b (T_b/M₅)^{3/2}`, the resulting growth of long-wavelength modes gives
   `n_s − 1 ≈ −0.035` at the CMB pivot scale.
-- **Model inputs:** `T_b/M₅` (fixed by `eq49`); the Jeans scale; the duration of the unstable
-  phase relative to the Hubble time (the paper flags this as uncertain); normal branch.
-- **Prediction:** `Δ²_ζ ∝ ∫ dx (1+x²)⁻² F(y√(1+x²))`, `y = k/k_J`, with the 4D growth
-  `F(z) = cosh²(τ√(1-z²))` below the Jeans scale and `1` above it (`τ = Γ₀Δt`). Exact
-  consequences: in the bulk, `α_s/(n_s - 1) = 1 + 1/(1 - y²) ≥ 2`; on the brane, `n_s = 1`
-  exactly for `k ≥ k_J`; `∫(n_s - 1) d ln k = -2 ln cosh τ` over all scales.
+- **Model inputs:** `T_b/M₅` (`eq49` fixes it for the simple model; the growth changes the amplitude, so
+  it has to be fitted again); the Jeans scale; the duration of the unstable
+  phase relative to the Hubble time (the paper flags this as uncertain); the initial velocities of the
+  modes (the paper does not specify them); normal branch.
+- **Prediction:** the growth alone gives `Δ²_ζ ∝ ∫ dx (1+x²)⁻² F(y√(1+x²))`, `y = k/k_J`; the full spectrum
+  also has the thermal factor `M`. From rest, `F(z) = cosh²(τ√(1-z²))` below the Jeans scale and
+  `cos²(τ√(z²-1))` above it (`τ = Γ₀Δt`). From sound waves, `F = 1 + sinh²(τ√(1-z²))/(1-z²)`, with
+  `sin²(τ√(z²-1))/(z²-1)` above the Jeans scale and `F = 1 + τ²` at it. Exact
+  consequences: for the exponential law in the bulk, `α_s/(n_s - 1) = 1 + 1/(1 - y²) ≥ 2`; for the growth
+  alone on the brane from rest, `∫(n_s - 1) d ln k = -ln(2 cosh²τ)` over all scales, for `τ ≠ 0`.
 - **Null comparison:** single-field slow roll gives `n_s ≈ 0.965` with running
   `α_s ~ (n_s−1)² ~ 10⁻³`.
-- **Data:** Planck 2018 `n_s = 0.9649 ± 0.0042`. Running is currently consistent with zero at
-  the `~10⁻²` level.
-- **Falsification criterion:** the mechanism gives `|n_s − 0.965| > 3σ` for every allowed
-  value of the extension parameters, or it needs an unstable phase longer than the cosmology
-  permits.
+- **Data:** Planck 2018 with running: `n_s = 0.9641 ± 0.0044`, `α_s = −0.0045 ± 0.0067`.
+- **Falsification criterion:** for every allowed value of the extension parameters, the spectrum is
+  excluded by the CMB data at more than 3σ (decided with a likelihood for the full spectrum); or it needs an unstable phase longer than the cosmology permits.
 - **Lean link:** `M7.2` (scale invariance at leading order → falsification theorem),
   `M7.3` (sign of the next-order term, `SecondOrder.lean`; `M′ > 0` at every scale,
   `BlueTilt.lean`), `M8.3` (`Jeans.lean`: exact result 1 for the unprojected spectrum,
-  `runningIndex_jeans`, `planck2018Running_not_fits_jeans`; results 2 and 3
-  for the brane spectrum, `tendsto_integral_spectralIndex_jeansBrane`; `Running.lean` for the class, P4).
-- **Next concrete step:** none required. Optional: run CAMB with the window spectrum through the
-  Planck 2018 likelihood (Cobaya), to make the numerical verdict on the window final. A
-  nonlinear or non-static P1 stays local, so P4 covers it unless it tunes a feature to the
-  pivot.
+  `runningIndex_jeans`, `planck2018Running_not_fits_jeans`; `JeansFluid.lean`: the brane
+  spectrum of the growth from rest, `tendsto_integral_spectralIndex_fluid`).
+- **Next concrete step:** derive the initial state of the atmosphere's modes, then put the full spectrum
+  (`M` times the growth) through a CMB likelihood.
 - **Open questions:** Is the instability actually active for long enough before horizon
   exit? Does it disturb the Gaussianity assumed in Eq. (39)?
 - **Log:** 2026-11-17: created from Sec. 5 of the paper. 2026-11-18: M7.3 computation: in the
@@ -253,7 +254,13 @@ ruled out in this form. That is a legitimate result.
   non-linear or non-static P1 is the remaining route among the paper's suggestions.
   2026-11-18: P4 closes that route for local physics (`planck2018Running_not_fits_local`).
   Exact result 1 is proved in Lean for the unprojected spectrum, at every order in `y`
-  (`runningIndex_jeans`, `planck2018Running_not_fits_jeans`).
+  (`runningIndex_jeans`, `planck2018Running_not_fits_jeans`). 2026-12-22: corrected. The entries of
+  2026-11-18 gave the modes above `k_J` a constant weight, but the fluid equation gives `cos²`. The
+  solution from rest does not have the tuned window at `y ∈ [0.74, 0.81]`, and its `n_s` is not constant
+  above `k_J`. That law and its total tilt are proved (`JeansFluid.lean`). 2026-12-22: **reopened**. An
+  independent review of this repository pointed out that the start from rest is an assumption. From
+  sound waves, `n_s`, `α_s` and the range benchmark can each be within 2σ (near `τ ≈ 0.25`, `y ≈ 5.3`), for
+  the growth alone. This is a diagnostic, not a likelihood. The verdicts "dead" above are withdrawn.
 
 ### P2: Red tilt from cascading-gravity polarizations
 
@@ -268,14 +275,15 @@ ruled out in this form. That is a legitimate result.
   scalar couples only to the trace `δT = -(1 − 4c²)δρ`. It boosts the Newtonian potential `g₀₀`,
   but it lowers the spatial potential that the paper identifies with `ζ` (Eq. 47), for every
   `0 ≤ c² ≤ 1/4`. For the paper's radiation atmosphere (`c² = 1/4`) it does nothing. `G` is
-  nondecreasing in `K`, so with `M7.3` the result is `n_s > 1` at every scale, for every `M₆`.
+  nondecreasing in `K`, so with `M7.3` the spectrum fits no `n_s < 1`, for any `M₆`.
 - **Null comparison:** as P1.
 - **Data:** as P1, plus large-scale-structure tests of modified gravity.
 - **Falsification criterion:** as P1.
 - **Lean link:** `M7.3` and `Cascade.lean` (M8.3). Tilts add (`spectralIndex_mul`), so `n_s > 1`
-  survives any positive nondecreasing factor (`spectralIndex_thermal_mul_gt_one`). **Fourth
+  survives any positive, differentiable, nondecreasing factor (`spectralIndex_thermal_mul_gt_one`). **Fourth
   falsification theorem:** `ObsData.not_fits_thermal_mul`, with the cascade instance
-  `ObsData.not_fits_cascade`. The tensor-structure signs are `spatialCoeff_quarter_le_third`
+  `ObsData.not_fits_cascade`. `ObsData.not_fits_cascade_projected` is the same after the projection of
+  Eq. (48). The tensor-structure signs are `spatialCoeff_quarter_le_third`
   and `newtonCoeff_third_le_quarter`.
 - **Next concrete step:** none for this form. Escape routes, all outside the paper's model:
   1. a ghost-like brane-bending mode, which the paper excises;
@@ -291,7 +299,7 @@ ruled out in this form. That is a legitimate result.
   - it is large (`B ≳ 0.1`, against `2 ln(9/8) = 0.24` for the dust Newtonian boost);
   - it is centred within a factor of about 3 of the pivot.
 
-  G1 has now failed for both of the paper's extensions. 2026-11-18: proved in Lean for every
+  2026-11-18: proved in Lean for every
   `M₆`, `c² ≤ 1/4` and decreasing screening profile (`ObsData.not_fits_cascade`).
   2026-11-18: the exact Part B statements are in Lean (`Boost.lean`): `|n_s − 1| ≤ |B|q/4`, and
   `α_s/(n_s − 1) = q(1 − u)/(1 + u)` (`runningIndex_boost`).
@@ -338,53 +346,49 @@ ruled out in this form. That is a legitimate result.
   the initial time; evolved to today it gives `−Ω_k ≈ 5×10⁻²²·(M_⊙/M_*)`, unobservable for a
   stellar-mass parent (O4).
 
-### P4: Any local, static extension of the paper's mechanism
+### P4: Extensions whose tilt is a sum of power laws
 
-- **Status:** **dead** (G1 fails for the whole class). Proved in Lean, given the form of the tilt.
+- **Status:** **excluded**, under the sign condition below. Proved in Lean, given the form of the tilt.
 - **Hypothesis:** Some extension of the paper's mechanism, with every mode imprinted at the one
-  static equilibrium `(a_b, T_b)` (Sec. 4) and short-range physics with some scale `s`, gives
-  `n_s ≈ 0.965` with the observed running.
-- **Model inputs:** the paper's single imprinting moment; local physics, so the spectrum is
-  analytic in `k²` near `k = 0`. Near the pivot the tilt is then
-  `n_s − 1 = Σᵢ cᵢ (k/sᵢ)^{pᵢ}` with `pᵢ = 2, 4, …`. The thermal spectrum is one such term,
-  blue with `p = 2` (`next_order_blue`). P1 and P2 are two choices of the other terms.
+  static equilibrium `(a_b, T_b)` (Sec. 4), gives `n_s ≈ 0.965` with the observed running through a
+  tilt that is a sum of power laws at the pivot.
+- **Model inputs:** near the pivot the tilt is `n_s − 1 = Σᵢ cᵢ (k/sᵢ)^{pᵢ}`, with `pᵢ ≥ 2` for red terms
+  and `pᵢ ≤ 2` for blue terms. This is motivated by spectra analytic in `k²`, well below their
+  physical scale. The thermal spectrum is one such term, blue with `p = 2` (`next_order_blue`).
 - **Why the obvious candidates fail:**
   - A cooling atmosphere (time-dependent `T_b`): every mode is imprinted at the same moment, so
-    `T_b` changes only the amplitude.
+    at leading order `T_b` changes only the amplitude. In the full `M(k/(a_b T_b))` it also sets the scale,
+    but the spectrum is blue for every `T_b`.
   - A steeper red term: each term contributes `pᵢ` times its own tilt to the running
     (`runningIndex_of_tilt`). A single term gives `α_s = p(n_s − 1)` exactly.
 - **Prediction:** with red terms of power `≥ q` and blue terms of power `≤ q`,
-  `α_s ≤ q(n_s − 1)` (`runningIndex_le_of_tilt`). For local physics `q = 2`, so
+  `α_s ≤ q(n_s − 1)` (`runningIndex_le_of_tilt`). For `q = 2`,
   `α_s ≤ 2(n_s − 1)`.
 - **Null comparison:** single-field slow roll, `α_s ~ (n_s − 1)² ~ 10⁻³`.
 - **Data:** Planck 2018 VI, ΛCDM + running, TT,TE,EE+lowE+lensing: `n_s = 0.9641 ± 0.0044`,
   `dn_s/d ln k = −0.0045 ± 0.0067` (`planck2018Running`).
 - **Falsification criterion:** `q(n_s,hi − 1) < α_s,lo`, i.e. the steepest allowed running is
   below the measured interval.
-- **Result:** Planck 2018 excludes every `q ≥ 0.36` (`planck2018Running_not_fits_tilt`): a red
-  tilt that fits must be nearly scale free in `k`. For local physics (`q = 2`) a fit to `n_s`
+- **Result:** Planck 2018 excludes every `q ≥ 0.36` (`planck2018Running_not_fits_tilt`): within
+  this class, a red tilt that fits must be nearly scale free in `k`. For `q = 2` a fit to `n_s`
   forces `α_s ≤ −0.063` (`runningIndex_le_local_planck2018`), 8.7σ from the measured value
-  (`planck2018Running_not_fits_local`). This generalizes P1's `α_s/(n_s − 1) ≥ 2` to every
-  local extension, P1 and P2 included. For P1 the exact form, at every order in `y`, is in
-  `Jeans.lean` (`runningIndex_jeans`).
+  (`planck2018Running_not_fits_local`). This is the class form of `α_s/(n_s − 1) ≥ 2` for the
+  exponential Jeans law, whose exact form is in `Jeans.lean` (`runningIndex_jeans`).
 - **Lean link:** `Running.lean`; ROADMAP M8.3.
 - **What is not covered:**
-  1. A tilt that breaks the sign condition. Locally, that is a red `k²` term cancelled by a blue
-     `k⁴` term, so `α_s = 0` at the pivot only because the tilt has an extremum there. That is
-     a feature tuned to the pivot, like P1's window, and the tilt does not stay red over the
-     observed range.
-  2. The exact thermal tilt, which the theorem uses at leading order (`∝ κ²`). The exact tilt is
-     blue at every scale (`spectralIndex_thermal_gt_one`), which only makes the fit harder.
-- **Ways out (both new models, not extensions of this paper):**
-  1. Modes imprinted at different times, for example at horizon exit, as in inflation or
-     string-gas cosmology. This replaces the paper's single static equilibrium.
-  2. Scale-free, long-range correlations in the atmosphere (a near-critical state with an
-     anomalous dimension `≈ 0.035`). Local physics does not give `p < 0.36`.
-- **Next concrete step:** none within this paper's mechanism. By the rule in section 4, do not
-  pursue either way out unless a concrete model is proposed.
+  1. A tilt that breaks the sign condition. Analyticity does not exclude it: `−0.068u² + 0.033u⁴` with
+     `u = k/k_*` has the observed `n_s` and `α_s` at the pivot.
+  2. A pivot near or above the physical scale, where the leading terms do not describe the spectrum. P1
+     from sound waves is an example: local, static, and it can match `n_s` and `α_s`.
+  3. The exact thermal tilt, which enters here at leading order (`∝ κ²`).
+- **Routes outside the class:** P1 above; modes imprinted at different times, for example at horizon exit;
+  scale-free, long-range correlations in the atmosphere (an anomalous dimension `≈ 0.035`). The last two are
+  new models, not extensions of this paper.
+- **Next concrete step:** none. Do not pursue the new models unless a concrete one is proposed.
 - **Log:** 2026-11-18: created and closed. The cooling-atmosphere route fails because the paper
   imprints all modes at once. The running bound is proved in Lean for any finite sum of
   power-law tilts with the sign condition, and instantiated with Planck 2018 with running.
+  2026-12-22: scope corrected. The class is defined by the form of the tilt, not by locality.
 
 *(Add P5 onward from O2, O3 and O7 with the template.)*
 

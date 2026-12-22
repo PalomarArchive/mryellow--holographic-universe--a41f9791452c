@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # The thermal integral away from `κ = 0` (ROADMAP M7.3, first part)
 
 `ω_± = |κ' ± κ/2|` (`omegaPM_one`, `omegaPM_neg_one`). With `φ(x) = x n(x) = x/(eˣ - 1)`
-(`phiB`), the thermal integrand of Eq. (46) is `φ₊φ₋ + (ω₊φ₋ + ω₋φ₊)/2`. A shift of the
+(`phiB`), the thermal integrand of Eq. (44) is `φ₊φ₋ + (ω₊φ₋ + ω₋φ₊)/2`. A shift of the
 integration variable then splits `M(κ)` in two (`thermalM_eq`):
 
   `(2π)⁴ M(κ) = B(κ) + A(κ)`,
@@ -148,7 +148,7 @@ theorem thermalA_neg (κ : E4) : thermalA (-κ) = thermalA κ := by
   funext v
   rw [phiR, phiR, norm_neg, show -v + -κ = -(v + κ) by abel, norm_neg]
 
-/-- **The split of Eq. (46).** `(2π)⁴ M(κ) = B(κ) + A(κ)`. -/
+/-- **The split of Eq. (44).** `(2π)⁴ M(κ) = B(κ) + A(κ)`. -/
 theorem thermalM_eq (κ : E4) : thermalM κ = (thermalB κ + thermalA κ) / (2 * π) ^ 4 := by
   set h : E4 := (1 / 2 : ℝ) • κ
   have hh : h + h = κ := by rw [← add_smul]; norm_num

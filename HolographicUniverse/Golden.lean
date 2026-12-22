@@ -15,7 +15,7 @@ implementations against these numbers, so the code and the proofs use the same f
 | Spectrum | Point | `n_s − 1` | `α_s` | Lean |
 |---|---|---|---|---|
 | Jeans, unprojected | `τ = 1`, `k/k_J = 3/5` | `−9/10` | `−369/160` | `golden_jeans_tilt`, `golden_jeans_running` |
-| Jeans, projected | `k/k_J = 6/5`, any `τ` | `0` (`I = π/2`) | | `golden_jeansProjected` |
+| Jeans, projected, cutoff | `k/k_J = 6/5`, any `τ` | `0` (`I = π/2`) | | `golden_jeansProjected` |
 | boost, centre | `B = 1`, `q = 2`, `K = K_V` | `−1/2` | `0` | `golden_boost_centre_tilt`, `golden_boost_centre_running` |
 | boost, tail | `B = 1`, `q = 1`, `K = 2K_V` | `−2/9` | `2/27` | `golden_boost_tilt`, `golden_boost_running` |
 

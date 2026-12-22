@@ -40,18 +40,18 @@ Equation numbers refer to Pourhasan, Afshordi & Mann, arXiv:1309.1487v2.
 | Non-vacuity (does any `BraneCosmology` exist?) | proved (`Instances.lean`): a static family for both `ε = ±1` and any `r_h` outside the brane, and the self-accelerating de Sitter vacuum. An expanding solution with `r_h > 0` and radiation, in closed form (`Bounce.lean`, M2.2). With `ε = -1` on the normal branch there is **no** solution for ordinary matter (`NormalBranch.lean`, M2.3) |
 | Dynamics (M4) | reduction to `ȧ² = F(a)` for `P = wρ` proved (`Dynamics.lean`, M4.1). Local existence and uniqueness away from the singularity proved, turning points included (`LocalExistence.lean`, `TurningPoint.lean`, M4.2). Maximal solutions proved, with escape from compact sets at a finite end (`MaximalSolution.lean`, M4.2). A global solution defines a `BraneCosmology` (`FromSolution.lean`, M4.2). Horizon-crossing time proved (`Horizon.lean`, M4.3). Late-time limits, the FRW limit and the singularity proved (`Asymptotics.lean`, M4.4) |
 | Background vs BBN and CMB (TESTABILITY P3) | proved (`DarkRadiation.lean`): on either branch and for any `ρ_BH ≥ 0`, `H²` is standard FRW up to a relative `1/(r_c H_std)`. The bulk black hole is not dark radiation: `\|ΔN_eff\| ≤ 3×10⁻¹⁴` at BBN (`abs_deltaNeff_bbn`). For any bulk the bulk density enters with weight `1/(r_c H_std)` (`BulkCosmology.abs_frw_sub_le`) |
-| Spectral tilt (M7, M8.3) | the thermal spectrum is blue at every scale (`ObsData.not_fits_thermal`), and stays blue times any nondecreasing factor (`ObsData.not_fits_thermal_mul`), which includes linear cascading gravity (`ObsData.not_fits_cascade`). A red factor must fall faster than the observed tilt (`planck2018_factor_slope`). No local extension fits `n_s` and its running (`planck2018Running_not_fits_local`), and neither does the unprojected Jeans spectrum (`planck2018Running_not_fits_jeans`) |
+| Spectral tilt (M7, M8.3) | the thermal spectrum is blue at every scale, along a ray (`ObsData.not_fits_thermal`) and projected onto the brane as in Eq. (48) (`ObsData.not_fits_thermalProjected`), and stays blue times any positive, differentiable, nondecreasing factor (`ObsData.not_fits_thermal_mul`), which includes linear cascading gravity (`ObsData.not_fits_cascade`, `ObsData.not_fits_cascade_projected`). Before the projection, a red factor must fall faster than the observed tilt (`planck2018_factor_slope`). A tilt with red powers `≥ 2` and blue powers `≤ 2` does not fit `n_s` and its running (`planck2018Running_not_fits_local`), and neither does the unprojected exponential Jeans spectrum (`planck2018Running_not_fits_jeans`). The Jeans instability on the brane is open (TESTABILITY P1) |
 | Axiom audit | enforced at build time (`Audit.lean`) |
 | Acceleration equation | **derived** wherever `H ≠ 0`, with no smoothness assumption beyond the structure (`Acceleration.lean`). Not implied at `H = 0`: the static instances violate it. `BraneCosmology.IsSolution` adds it (M2.5) |
 
-The formalization has surfaced seven issues: the Eq. (24) typo, Eq. (27) being wrong for
-`ε = +1`, the paper's too-strong `ε = -1` (which caused the apparent normal-branch tension,
-now resolved), the missing acceleration equation in `BraneCosmology` (M2.4), a dimension
-error in Eq. (52), the white-hole history needing a change of orientation (M3.2), and the
-horizon claim for the pressure singularity holding only when `|H| ≥ 1/(2r_c)` (M3.4). See the
-README for details, and `docs/NOTE.md` for a short write-up (M3.5). The TeX source of
-arXiv:1309.1487v2 was checked for issues 1–3 and 5. It is not committed: arXiv's default licence does not allow
-redistribution. Get it from `https://arxiv.org/src/1309.1487v2`.
+The formalization has surfaced seven issues: the Eq. (24) typo, Eq. (27) being wrong for `ε = +1`,
+the paper's too-strong `ε = -1` (which caused the apparent normal-branch tension, now resolved), the
+missing acceleration equation in `BraneCosmology` (M2.4), a dimension error in Eq. (52), the
+white-hole history needing a change of orientation (M3.2), and the horizon claim for the pressure
+singularity holding only when `|H| ≥ 1/(2r_c)` (M3.4). See the README for details, and
+`docs/NOTE.md` for a short write-up (M3.5). The TeX source of arXiv:1309.1487v2 was checked for
+issues 1–3 and 5. It is not committed: arXiv's default licence does not allow redistribution. Get it
+from `https://arxiv.org/src/1309.1487v2`.
 
 ---
 
@@ -396,7 +396,7 @@ Replaces the geometric fields of `BraneCosmology` with theorems.
   in the paper. The value at zero needs the Bose–Einstein integral
   `∫₀^∞ x^{s-1}/(eˣ-1) dx = Γ(s)ζ(s)`. Mathlib does not have it, so it is proved for the case
   needed with the Bose series `eˣ/(eˣ-1)² = Σ k e^{-kx}` (`hasSum_bose`) and the Gamma integral:
-  `∫₀^∞ x⁵eˣ/(eˣ-1)² dx = 120ζ(5)` (`integral_bose`). `thermalM` is the integral (46) over `ℝ⁴`
+  `∫₀^∞ x⁵eˣ/(eˣ-1)² dx = 120ζ(5)` (`integral_bose`). `thermalM` is the integral (44) over `ℝ⁴`
   without the vacuum term `ω₊ω₋/4`. At `κ = 0` that term is `|κ'|²/4`, which has no scale, so
   dimensional regularization sets it to zero. In polar coordinates (`integral_fun_norm_addHaar`,
   unit ball volume `π²/2`), `M(0) = 15ζ(5)/π²` (`thermalM_zero`), in `[1.5758, 1.5761]`
@@ -421,7 +421,9 @@ Replaces the geometric fields of `BraneCosmology` with theorems.
   - **Result.** Along a ray `κ = te`, `m(t) = M(te)` has `m′(0) = 0` (`deriv_mRay_zero`) and
     `m″(0) = (10ζ(5) - ζ(3))/(16π²) > 0` (`hasDerivAt_deriv_mRay`, `secondOrderCoeff_pos`). So
     `M(κ) = M(0) + (10ζ(5) - ζ(3))/(32π²)·κ² + o(κ²) ≈ 1.5759 + 0.02903κ²`, and
-    `n_s - 1 ≈ 0.037κ² > 0`: the next order is blue. For small `κ > 0`, `M > 0` and `M′ > 0`
+    `n_s - 1 ≈ 0.037κ² > 0` along the ray: the next order is blue. (After the projection of Eq. (48) the
+    coefficient is twice this, `0.074κ²`, since `∫dx/(1 + x²) = π` and `∫dx/(1 + x²)² = π/2`. This is not
+    formalized.) For small `κ > 0`, `M > 0` and `M′ > 0`
     (`next_order_blue`). **Second falsification theorem:** for a release with `n_s < 1`, no
     spectrum `C·M(k/s)` fits it with the pivot at small enough `κ = k/s`
     (`ObsData.not_fits_next_order`).
@@ -441,7 +443,7 @@ Replaces the geometric fields of `BraneCosmology` with theorems.
     (`hasDerivAt_thermalB_ray`, `b1_eq`). Coordinate swaps are isometries, so
     `∫(w₀/|w|)²g(|w|) = ¼∫g(|w|)` (`integral_sq_coord_div`). Then `A″(0) = π⁶/10`
     (`hasDerivAt_a1_zero`) and `B″(0) = -(π²/2)∫r³φ′²` (`hasDerivAt_b1_zero`).
-  - A direct quadrature of Eq. (46) agrees with the coefficient (`0.02901` at `κ = 0.25`,
+  - A direct quadrature of Eq. (44) agrees with the coefficient (`0.02901` at `κ = 0.25`,
     `0.02879` at `κ = 1`).
   - **All `κ`** (`BlueTilt.lean`). With `w ↦ -w` in `b1_eq`, `B′(t) + A′(t) = ∫ g(w)φ(|w - te|)`
     with `g(w) = ⟨w, e⟩/|w| · (1 + φ′(|w|))` (`b1_add_a1`). The reflection in `e^⊥` makes `g`
@@ -455,6 +457,10 @@ Replaces the geometric fields of `BraneCosmology` with theorems.
     `n_s < 1`, no spectrum `C·M(k/s)` fits it, for any `C ≠ 0` and `s > 0`
     (`ObsData.not_fits_thermal`). The question whether `κ` is small at CMB scales no longer
     matters.
+  - **On the brane** (`Projection.lean`). The projection of Eq. (48) is differentiated under the integral
+    (`hasDerivAt_braneProjection`), and `m′ > 0` gives a positive derivative
+    (`deriv_thermalProjected_pos`). So the brane spectrum has `n_s > 1` at every `k > 0`
+    (`spectralIndex_thermalProjected_gt_one`, `ObsData.not_fits_thermalProjected`).
 - [ ] **7.4 Thermal correlator (Eq. 39).** Out of reach for now. Keep it as a hypothesis, but
   state it precisely as a property of a function on `ℝ⁴`, not in prose.
 
@@ -472,23 +478,23 @@ entry here.
   physics input) is false. This says *which* assumption failed, which most phenomenology does
   not.
   - **P2, cascading gravity** (`Cascade.lean`). Tilts add (`spectralIndex_mul`), so M7.3
-    extends to `C·M(k/s)·G(k/s′)` for any positive `G` that is nondecreasing on `(0, ∞)`
+    extends to `C·M(k/s)·G(k/s′)` for any positive, differentiable `G` that is nondecreasing on `(0, ∞)`
     (`spectralIndex_thermal_mul_gt_one`). **Fourth falsification theorem:**
     `ObsData.not_fits_thermal_mul`. The linear cascade factor
     `G = (K/(K + m))²·exp(−Lσ(K))` is such a `G` (`cascadeG_monotoneOn`), since a healthy
     scalar coupled to the trace lowers the spatial potential for `c² ≤ 1/4`
     (`spatialCoeff_quarter_le_third`, `cascadeL_nonneg`). Instance:
     `ObsData.not_fits_cascade`.
-  - **Any extension** (`Cascade.lean`). The converse: a fit of `C·M(k/s)·G(k/s′)` forces
+  - **Any extra factor, before the projection** (`Cascade.lean`). The converse: a fit of `C·M(k/s)·G(k/s′)` forces
     `d ln G/d ln k < n_s,hi − 1` at the pivot (`ObsData.Fits.factor_slope_lt`), so `G′ < 0`
     there (`ObsData.Fits.deriv_factor_neg`). For Planck 2018 the bound is `−0.0309`
-    (`planck2018_factor_slope`). This names what a rescue of G1 must supply.
-  - **Any local extension** (`Running.lean`, TESTABILITY P4). If the tilt near the pivot is a
+    (`planck2018_factor_slope`). It is a bound on the 4D product, not on the brane spectrum.
+  - **Power-law extensions** (`Running.lean`, TESTABILITY P4). If the tilt near the pivot is a
     sum of power laws `Σᵢ cᵢ(k/sᵢ)^{pᵢ}`, the running is `Σᵢ pᵢcᵢ(k/sᵢ)^{pᵢ}`
     (`runningIndex_of_tilt`). With red terms of power `≥ q` and blue terms of power `≤ q`,
     `α_s ≤ q(n_s − 1)` (`runningIndex_le_of_tilt`). Planck 2018 with running excludes every
-    `q ≥ 0.36` (`planck2018Running_not_fits_tilt`). Local physics has `q = 2`
-    (`planck2018Running_not_fits_local`): it would need `α_s ≤ −0.063`
+    `q ≥ 0.36` (`planck2018Running_not_fits_tilt`). The case
+    `q = 2`, motivated by spectra analytic in `k²` (`planck2018Running_not_fits_local`), would need `α_s ≤ −0.063`
     (`runningIndex_le_local_planck2018`).
   - **P1, Jeans instability** (`Jeans.lean`). For the unprojected growth `e^{2τ√(1 − y²)}`,
     `y = k/k_J`: below `k_J`, `n_s − 1 = −2τy²/√(1 − y²)` (`spectralIndex_jeans`) and
@@ -496,15 +502,16 @@ entry here.
     (`runningIndex_jeans_le`). Above `k_J`, `n_s = 1` (`spectralIndex_jeans_above`). No such
     spectrum fits Planck 2018 with running, for any `τ ≥ 0` and `k_J ≠ k_*`
     (`planck2018Running_not_fits_jeans`). This is P1's exact result 1 at every order in `y`;
-    `Running.lean` gives the leading order. After the projection onto the brane,
-    `I(y) = π/2` for `y ≥ 1` (`jeansProjected_of_one_le`), so `n_s = 1` exactly above `k_J`
-    (`spectralIndex_jeansProjected_above`). As `y → 0`, `I → (π/2)cosh²τ`
-    (`tendsto_jeansProjected_zero`), so `ln I(1) − ln I(0⁺) = −2 ln cosh τ`
-    (`tendsto_log_jeansProjected_budget`). `I` is differentiable everywhere despite the kink
-    of the growth at `z = 1` (`hasDerivAt_jeansProjected`), so the total tilt is
-    `∫₀^b (n_s − 1) d ln k = −2 ln cosh τ` for any `b ≥ k_J`
-    (`tendsto_integral_spectralIndex_jeansBrane`): P1's result 3, the tilt budget. The
-    projected tilt at a given `k < k_J` is numerical.
+    `Running.lean` gives the leading order.
+  - **P1 on the brane** (`JeansFluid.lean`). The growth alone, without `M`. From rest, the growth factor
+    is `cosh²(τ√(1 − z²))` for `z ≤ 1` and `cos²(τ√(z² − 1))` for `z > 1` (`fluidGrowth_spec`). Projected
+    by Eq. (48), `I(0) = (π/2)cosh²τ` (`fluidProjected_zero`) and `I(y) → π/4`
+    (`tendsto_fluidProjected_atTop`), so the total tilt is `−ln(2 cosh²τ)` for `τ ≠ 0`
+    (`tendsto_integral_spectralIndex_fluid`). `Jeans.lean` has the older cutoff prescription, `F = 1`
+    for `z ≥ 1`: there `n_s` is exactly 1 whenever `k > k_J` (`spectralIndex_jeansProjected_above`),
+    and the total tilt is `−2 ln cosh τ` (`tendsto_integral_spectralIndex_jeansBrane`). The fluid
+    from rest exceeds that bound at every `k ≥ k_J`, for `τ ≠ 0` (`fluid_drop_lt`). The projected tilt at a given `k` is
+    numerical, and so is the start from sound waves, which can match `n_s` and `α_s`. P1 is open.
   - **P2, Part B: an infrared boost** (`Boost.lean`). The counterfactual step
     `exp(B/(1 + u))`, `u = (K/K_V)^q`, has `n_s − 1 = −Bq·u/(1 + u)²` (`spectralIndex_boost`), so
     `|n_s − 1| ≤ |B|q/4` (`abs_boostTilt_le`), and `α_s = q(1 − u)/(1 + u)·(n_s − 1)` exactly
@@ -515,8 +522,8 @@ entry here.
   modifications) in `TESTABILITY.md`, so the code and the proofs check the same formulas.
   Done for the code that exists (`Golden.lean`, `phenomenology/tests/test_golden.py`, run in CI):
   - Jeans, unprojected, `τ = 1`, `y = 3/5`: `n_s − 1 = −9/10` (`golden_jeans_tilt`),
-    `α_s = −369/160` (`golden_jeans_running`). Projected, `y = 6/5`: `I = π/2`
-    (`golden_jeansProjected`).
+    `α_s = −369/160` (`golden_jeans_running`). Projected with the cutoff law, `y = 6/5`:
+    `I = π/2` (`golden_jeansProjected`).
   - Boost, `B = 1`: at the centre with `q = 2`, `−1/2` and `0`
     (`golden_boost_centre_tilt`, `golden_boost_centre_running`); on the tail with `q = 1`,
     `u = 2`, `−2/9` and `2/27` (`golden_boost_tilt`, `golden_boost_running`).
@@ -555,5 +562,5 @@ entry here.
 | ✓ | M5.2, M5.3 | Done (`AdSBulk.lean`, `ChargedBulk.lean`) |
 | 8 | M8 | Grows alongside the testability pathways |
 | ✓ | M7.1 | Done (`ThermalIntegral.lean`) |
-| ✓ | M7.3 | Done for all `κ` (`SecondOrder.lean`, `BlueTilt.lean`) |
+| ✓ | M7.3 | Done for all `κ` (`SecondOrder.lean`, `BlueTilt.lean`), and on the brane (`Projection.lean`) |
 | 9 | M6 | Long-term foundations |

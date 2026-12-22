@@ -7,10 +7,11 @@ public import HolographicUniverse.ObsData
 /-!
 # Scale invariance at leading order, and the first falsification theorem (ROADMAP M7.2)
 
-The paper's power spectrum, Eq. (48), has the form `Δ²(k) = C · M(κ)` with `κ = k/(a_b T_b)`.
-All the `k`-dependence is in `M`. At leading order `M(κ)` is replaced by `M(0)`, so the
-spectrum does not depend on `k`, and the spectral index is exactly `n_s = 1`. Planck measures
-`n_s < 1`. Sec. 5 of the paper says this rules out the simplest version of the model.
+The paper's power spectrum, Eq. (48), is `M` projected onto the brane (`Projection.lean`). Before
+the projection it has the form `Δ²(k) = C · M(κ)` with `κ = k/(a_b T_b)`. All the `k`-dependence is
+in `M`. At leading order `M(κ)` is replaced by `M(0)`, so the spectrum does not depend on `k`, and
+the spectral index is exactly `n_s = 1`. Planck measures `n_s < 1`. Sec. 5 of the paper says this
+rules out the simplest version of the model, which it presents as a starting point.
 
 This file makes that argument a theorem, and a template for later tests:
 
@@ -38,7 +39,8 @@ namespace WhiteHole
 
 open Real Filter Topology
 
-/-- The scalar spectral index `n_s(k) = 1 + d ln P / d ln k = 1 + k P'(k)/P(k)`. -/
+/-- The scalar spectral index `n_s(k) = 1 + d ln|P| / d ln k = 1 + k P'(k)/P(k)`, for
+`k > 0`, `P` differentiable at `k` and `P(k) ≠ 0`. -/
 noncomputable def spectralIndex (P : ℝ → ℝ) (k : ℝ) : ℝ := 1 + k * deriv P k / P k
 
 /-- **Sanity check.** The power law `P(k) = A (k/k₀)^(n-1)` has spectral index `n`. -/

@@ -42,6 +42,10 @@ theorem spectralIndex_thermal_gt_one {C s k : ℝ} (hC : C ≠ 0) (hs : 0 < s) (
     1 < spectralIndex (fun k ↦ C * mRay (k / s)) k :=
   WhiteHole.spectralIndex_thermal_gt_one hC hs hk
 
+theorem spectralIndex_thermalProjected_gt_one {C s k : ℝ} (hC : C ≠ 0) (hs : 0 < s) (hk : 0 < k) :
+    1 < spectralIndex (fun k ↦ C * braneProjection mRay (k / s)) k :=
+  WhiteHole.spectralIndex_thermalProjected_gt_one hC hs hk
+
 theorem jeans_tilt_and_running {C τ kJ k : ℝ} (hC : C ≠ 0) (hkJ : 0 < kJ) (hk : 0 < k)
     (hk' : k < kJ) :
     spectralIndex (fun k ↦ C * exp (2 * τ * √(1 - (k / kJ) ^ 2))) k - 1 =
@@ -54,13 +58,17 @@ theorem jeans_tilt_and_running {C τ kJ k : ℝ} (hC : C ≠ 0) (hkJ : 0 < kJ) (
   rw [jeansTilt] at h
   exact sub_eq_of_eq_add' h
 
-theorem spectralIndex_jeansProjected_above {C τ kJ k : ℝ} (hkJ : 0 < kJ) (hk : kJ < k) :
-    spectralIndex (fun k ↦ C * jeansProjected τ (k / kJ)) k = 1 :=
-  WhiteHole.spectralIndex_jeansProjected_above hkJ hk
+theorem fluidGrowth_spec (z : ℝ) :
+    (∃ δ δ' : ℝ → ℝ, δ 0 = 1 ∧ δ' 0 = 0 ∧ (∀ t, HasDerivAt δ (δ' t) t) ∧
+      ∀ t, HasDerivAt δ' ((1 - z ^ 2) * δ t) t) ∧
+    ∀ δ δ' : ℝ → ℝ, δ 0 = 1 → δ' 0 = 0 → (∀ t, HasDerivAt δ (δ' t) t) →
+      (∀ t, HasDerivAt δ' ((1 - z ^ 2) * δ t) t) → ∀ τ, fluidGrowth τ z = δ τ ^ 2 :=
+  WhiteHole.fluidGrowth_spec z
 
-theorem tilt_budget {C τ kJ b : ℝ} (hC : C ≠ 0) (hkJ : 0 < kJ) (hb : kJ ≤ b) :
-    Tendsto (fun a ↦ ∫ k in a..b, (spectralIndex (fun k ↦ C * jeansProjected τ (k / kJ)) k - 1) / k)
-      (𝓝[>] 0) (𝓝 (-2 * log (cosh τ))) :=
-  tendsto_integral_spectralIndex_jeansBrane hC hkJ hb
+theorem fluid_total_tilt {C τ kJ : ℝ} (hC : C ≠ 0) (hτ : τ ≠ 0) (hkJ : 0 < kJ) :
+    Tendsto (fun p : ℝ × ℝ ↦ ∫ k in p.1..p.2,
+        (spectralIndex (fun k ↦ C * braneProjection (fluidGrowth τ) (k / kJ)) k - 1) / k)
+      (𝓝[>] 0 ×ˢ atTop) (𝓝 (-log (2 * cosh τ ^ 2))) :=
+  tendsto_integral_spectralIndex_fluid hC hτ hkJ
 
 end HolographicUniverse

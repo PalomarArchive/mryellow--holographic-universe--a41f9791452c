@@ -6,15 +6,20 @@ project:
   description: >-
     A Lean 4 and Mathlib formalization of the mathematics of Pourhasan, Afshordi and Mann,
     "Out of the White Hole: A Holographic Origin for the Big Bang" (arXiv:1309.1487), in which
-    a 3-brane outside a 5D black hole carries a thermal plasma whose fluctuations set the
-    primordial power spectrum. The advertised results compute the paper's constants
-    (ζ(5) with rigorous bounds, the Bose–Einstein integral ∫₀^∞ x⁵eˣ/(eˣ−1)² dx = 120ζ(5),
-    and the thermal integral M(0) = 15ζ(5)/π² of its Eq. (46)); prove that the thermal
-    integral M(κ) on ℝ⁴ is strictly increasing in |κ|, with second-order coefficient
-    (10ζ(5) − ζ(3))/(16π²) > 0, so that every spectrum C·M(k/s) has spectral index n_s > 1
-    at every scale; and, for a Jeans-instability alternative, prove the exact running
-    α_s = (1 + 1/(1 − y²))(n_s − 1) and that the total tilt ∫₀^b (n_s − 1) d ln k of the
-    brane-projected spectrum is exactly −2 ln cosh τ.
+    a thermal atmosphere in a 5D black-hole bulk, just outside a 3-brane, sets the primordial power
+    spectrum on the brane. The paper presents a simple model with a scale-invariant spectrum,
+    says that the observed red tilt is not predicted in it, and leaves the origin of the tilt to an
+    extension. The advertised results make that starting point precise. They prove the paper's
+    constants (ζ(5) with rigorous bounds, the Bose–Einstein integral ∫₀^∞ x⁵eˣ/(eˣ−1)² dx =
+    120ζ(5), and the thermal integral M(0) = 15ζ(5)/π² of its Eqs. (44) and (46)). They prove that the thermal
+    integral M(κ) on ℝ⁴, taken without its vacuum term, is strictly increasing in |κ|, with second
+    derivative (10ζ(5) − ζ(3))/(16π²) > 0 at κ = 0 along a ray, and that the spectral index is
+    n_s > 1 at every scale, both for the spectrum C·M(k/s) along a ray and for the brane spectrum of
+    Eq. (48), which projects M over the fourth momentum component. For a Jeans instability, one of
+    the extensions that the paper suggests, they prove the exact running α_s = (1 + 1/(1 − y²))(n_s − 1)
+    of the unprojected exponential law e^{2τ√(1−y²)}, y = k/k_J < 1; and, for linear Jeans growth
+    from rest (cosh² below the Jeans scale, cos² above it), projected onto the brane without the thermal
+    factor M, that the total tilt ∫₀^∞ (n_s − 1) d ln k is exactly −ln(2 cosh²τ) for every growth time τ ≠ 0.
   authors:
     - "Mr-Yellow"
   license: "MIT"
@@ -26,29 +31,26 @@ classification:
   msc2020: ["83F05", "85A40", "83E15", "11M06"]
 
 sources:
-  - title: >-
-      The blue tilt of the thermal spectrum (M strictly increasing in |κ|, n_s > 1 at every
-      scale), the second-order coefficient of M, and the Jeans running and tilt-budget
-      identities, first presented in this formalization
-    type: original-proof
-    relationship: other
-    note: >-
-      The paper evaluates its thermal integral only at κ = 0 and attributes the observed red
-      tilt to higher-order corrections. The monotonicity of M, its second derivative at 0, and
-      the Jeans results are not in the paper; they were derived for this project.
   - title: "Out of the White Hole: A Holographic Origin for the Big Bang"
     authors:
       - "Razieh Pourhasan"
       - "Niayesh Afshordi"
       - "Robert B. Mann"
     id: "arXiv:1309.1487v2"
-    type: "article"
+    type: "paper"
     location: "https://arxiv.org/abs/1309.1487 (JCAP 04 (2014) 005)"
-    relationship: background
+    relationship: adapts
     note: >-
-      The physical model and the definition of the thermal integral M(κ) (Eq. (46)) and the
-      projection of Eq. (48) come from this paper. The value M(0) ≈ 1.576 is the paper's; this
-      project proves the closed form 15ζ(5)/π².
+      From the paper: the physical model; the thermal integral M(κ) of Eq. (44), with its vacuum
+      term dropped; the projection of Eq. (48); the value M(0) = 15ζ(5)/π² ≈ 1.576; and the
+      suggestion that a residual Jeans instability could be an origin of the observed red tilt. The
+      paper does not claim a red tilt for its simple model. It says that the tilt is not predicted
+      there and defers its origin to future work. Formalized from the paper: the value of M(0),
+      proved from the integral, with the certified bounds 1.5758 ≤ M(0) ≤ 1.5761 added here.
+      Extensions derived for this project: the monotonicity of M, its second derivative at 0, the
+      sign n_s > 1 at every scale along a ray and for the projection of Eq. (48), and the Jeans
+      running and total-tilt identities. No systematic literature search was made for these
+      extensions, so whether they are new is unknown.
     license: "arXiv non-exclusive distribution licence"
     author_endorsement: not-contacted
 
@@ -56,17 +58,25 @@ related_formalizations: []
 
 status:
   scope: >-
-    Formalized: the definitions in Challenge.lean, taken verbatim from the library, and the nine
+    Formalized: the definitions in Challenge.lean, taken verbatim from the library, and the ten
     advertised theorems, with no sorry and no axioms beyond propext, Classical.choice and
     Quot.sound. The library (HolographicUniverse/) also proves the paper's background
     cosmology (Friedmann, junction and pressure equations, horizon crossing, maximal solutions)
     from explicit hypotheses; those results are not advertised here. Not formalized: the
-    derivation of Eq. (46) and Eq. (48) from thermal quantum field theory on the brane, and the
+    derivation of Eq. (44) and Eq. (48) from thermal quantum field theory in the bulk atmosphere, and the
     brane geometry (extrinsic curvature of a hypersurface in a 5D Lorentzian manifold), which
     Mathlib cannot yet express. The advertised theorems are statements about the integrals and
     spectra as defined; their physical interpretation depends on those unformalized steps. The
-    Jeans growth law cosh²(τ√(1 − z²)) is a modelling assumption, not derived from a fluid
-    equation in Lean.
+    vacuum term ω₊ω₋/4 of Eq. (44) is omitted at every κ, as in the paper, so the sign n_s > 1 is a
+    statement about the thermal part. Two Jeans growth laws are used. The running identity is for
+    the unprojected exponential law e^{2τ√(1 − y²)} with 0 < k < k_J. The total tilt is for the
+    growth factor alone: M is replaced by a constant, and the factor is projected as in Eq. (48). It is
+    cosh²(τ√(1 − z²)) for z ≤ 1 and cos²(τ√(z² − 1)) for z > 1. Lean proves that this is the square of the
+    unique solution of δ̈ = (1 − z²)δ with δ = 1 and δ̇ = 0 at the start. The identity does not transfer to
+    the full spectrum, because M grows without bound at large k. The fluid equation and the start from rest
+    are inputs: the equation is linear, on a static background, and not derived from the 5D theory, and
+    another initial state gives another factor. The total tilt needs τ ≠ 0. At τ = 0 the spectrum is
+    constant. The library's exclusion of extensions by their running is not advertised.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -100,8 +110,9 @@ fidelity:
     The library documents its divergences from the paper in docs/NOTE.md: two errata (issues
     1 and 5), a circular inference of the brane orientation (issues 2 and 3), an orientation
     change needed by the white-hole history (issue 6), and the pressure singularity and horizon
-    (issue 7). The advertised blue-tilt theorem contradicts the paper's expectation that
-    next-order corrections give a red tilt. None of these divergences changes the definitions
+    (issue 7). The advertised blue-tilt theorems do not contradict the paper. It gives the
+    next-order terms as O(κ²) with no claim about their sign, and it expects the red tilt to come
+    from an extension of the simple model. None of these divergences changes the definitions
     of M(κ) or of the spectra in Challenge.lean.
 
 review:
@@ -109,25 +120,34 @@ review:
   reviewers:
     - "none"
   notes: >-
-    The maintainer audited the Challenge statements against the paper's Eqs. (46) and (48) and
+    The maintainer audited the Challenge statements against the paper's Eqs. (44), (46) and (48) and
     against the library definitions. No independent human mathematical review has been
     performed.
 
 alignment:
   namespace: "HolographicUniverse"
   statements:
-    - source: "M(0) ≈ 1.576, below Eq. (48) of arXiv:1309.1487"
+    - source: "M(0) = 15ζ(5)/π² ≈ 1.576, Eq. (46) of arXiv:1309.1487"
       lean: "HolographicUniverse.thermalM_zero"
       module: "Challenge"
       status: "proved"
-      note: "Proves the closed form M(0) = 15ζ(5)/π² and 1.5758 ≤ M(0) ≤ 1.5761."
-    - source: "Eq. (46) of arXiv:1309.1487, beyond leading order"
-      lean: "HolographicUniverse.spectralIndex_thermal_gt_one"
+      note: "Proves the paper's closed form, and adds the bounds 1.5758 ≤ M(0) ≤ 1.5761."
+    - source: "Eq. (48) of arXiv:1309.1487, first line, at every k"
+      lean: "HolographicUniverse.spectralIndex_thermalProjected_gt_one"
       module: "Challenge"
       status: "proved"
       note: >-
-        Not a result of the paper. It shows that the next-order behaviour of the paper's
-        thermal spectrum is blue, not red.
+        Not a result of the paper, which evaluates Eq. (48) at leading order. The full projected
+        spectrum, without the vacuum term of M, has n_s > 1 at every k > 0. So the red tilt has to
+        come from an extension, as the paper expects.
+    - source: "The residual Jeans instability suggested in Sec. 5 of arXiv:1309.1487"
+      lean: "HolographicUniverse.fluid_total_tilt"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Not a result of the paper, which defers this calculation. The growth law is that of a linear
+        relativistic fluid on a static background, started from rest, without the thermal factor M. It is
+        derived in phenomenology/p1_jeans/README.md.
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the authors of arXiv:1309.1487 for the model.

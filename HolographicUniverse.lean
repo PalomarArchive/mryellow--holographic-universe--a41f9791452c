@@ -35,9 +35,11 @@ public import HolographicUniverse.RadialIntegrals
 public import HolographicUniverse.SecondOrder
 public import HolographicUniverse.BlueTilt
 public import HolographicUniverse.Cascade
+public import HolographicUniverse.Projection
 public import HolographicUniverse.DarkRadiation
 public import HolographicUniverse.Running
 public import HolographicUniverse.Jeans
+public import HolographicUniverse.JeansFluid
 public import HolographicUniverse.Boost
 public import HolographicUniverse.Golden
 public import HolographicUniverse.Audit

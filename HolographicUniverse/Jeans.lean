@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Pathway P1 (`docs/TESTABILITY.md`, `phenomenology/p1_jeans/`) takes the paper's suggestion
 (Sec. 5) that a residual Jeans instability of the bulk atmosphere reddens the spectrum. At linear
-order, a 4D mode with `y = K/K_J < 1` grows for `τ = Γ₀Δt` e-folds, and in the large-growth form
+order, a 4D mode with `y = K/K_J < 1` grows for a time `τ = Γ₀Δt`, and in the large-growth form
 the power is multiplied by `e^{2τ√(1 − y²)}`. Above the Jeans scale nothing grows.
 
 This file proves exact result 1 of the P1 note, for the unprojected spectrum
@@ -28,21 +28,21 @@ This file proves exact result 1 of the P1 note, for the unprojected spectrum
   any `C ≠ 0`, `τ ≥ 0` and any Jeans scale `k_J ≠ k_*`. Below the Jeans scale a fit to `n_s`
   forces `α_s ≤ −0.063`; above it `n_s = 1`.
 
-For the brane spectrum, with the exact growth `cosh²(τ√(1 − z²))` (`jeansProjected`):
+For a **cutoff prescription** projected onto the brane (`jeansProjected`): the growth is
+`cosh²(τ√(1 − z²))` below the Jeans scale, and stable modes keep the weight `1`
+(`jeansGrowthCutoff`). This is not the evolution from rest, which oscillates as
+`cos²(τ√(z² − 1))` above the Jeans scale. `JeansFluid.lean` has that law. For the prescription:
 
-* `jeansProjected_of_one_le`, `spectralIndex_jeansProjected_above`: result 2, `I(y) = π/2` and
-  `n_s = 1` exactly above the Jeans scale.
-* `tendsto_jeansProjected_zero`, `tendsto_log_jeansProjected_budget`: the endpoints of result 3,
-  `I(0⁺) = (π/2)cosh²τ`, so `ln I(1) − ln I(0⁺) = −2 ln cosh τ`. The spectrum falls by exactly
-  `cosh²τ` between the far infrared and the Jeans scale.
-* `tendsto_integral_spectralIndex_jeansBrane`: result 3. For `C · I(k/k_J)`,
-  `∫₀^b (n_s − 1) d ln k = −2 ln cosh τ` for any `b ≥ k_J` (improper at `0`). The total red tilt
-  the instability can produce is `2 ln cosh τ ≈ τ²`, however it is spread over scales.
+* `jeansProjected_of_one_le`, `spectralIndex_jeansProjected_above`: `I(y) = π/2` for `y ≥ 1`, and
+  `n_s` is exactly `1` whenever `k > k_J`.
+* `tendsto_jeansProjected_zero`, `tendsto_log_jeansProjected_budget`: `I(0⁺) = (π/2)cosh²τ`, so
+  `ln I(1) − ln I(0⁺) = −2 ln cosh τ`.
+* `tendsto_integral_spectralIndex_jeansBrane`: for `C · I(k/k_J)`,
+  `∫₀^b (n_s − 1) d ln k = −2 ln cosh τ` for any `b ≥ k_J` (improper at `0`). The fluid exceeds this
+  at every `k ≥ k_J` (`fluid_drop_lt`).
 
-**What is not covered.** The projection onto the brane (the integral over `x` in the P1 note),
-for the results above, the exact growth `cosh²(τ√(1 − y²))` (the large-`τ` form is used here),
-and the pivot exactly at `k_J`. Below `k_J` the projected tilt is numerical (`jeans_tilt.py`):
-it opens the narrow, tuned window of the P1 note.
+**What is not covered.** The unprojected results use the large-`τ` exponential law, and leave out
+the pivot exactly at `k_J`.
 -/
 
 namespace WhiteHole
@@ -138,7 +138,8 @@ theorem runningIndex_jeans_le {C τ kJ k : ℝ} (hC : C ≠ 0) (hτ : 0 ≤ τ) 
   have ht := jeansTilt_nonpos (τ := τ) (kJ := kJ) (k := k) hτ
   nlinarith
 
-/-- **Above the Jeans scale nothing grows.** For `k > k_J > 0`, `n_s = 1` exactly. -/
+/-- **Above the Jeans scale this law has no growth.** For `k > k_J > 0`, `n_s` is exactly `1`. For
+`C = 0` this is only Lean's convention `0/0 = 0`. -/
 theorem spectralIndex_jeans_above {C τ kJ k : ℝ} (hkJ : 0 < kJ) (hk : kJ < k) :
     spectralIndex (jeansSpectrum C τ kJ) k = 1 := by
   apply spectralIndex_of_eventuallyEq
@@ -165,34 +166,35 @@ theorem planck2018Running_not_fits_jeans {C τ kJ : ℝ} (hC : C ≠ 0) (hτ : 0
     norm_num [planck2018Running] at hns has hle
     linarith
 
-/-! ### The brane spectrum above the Jeans scale (P1, result 2) -/
+/-! ### The cutoff prescription above the Jeans scale -/
 
-/-- The exact linear growth of a 4D mode with `z = K/K_J`, started from rest:
-`cosh²(τ√(1 − z²))`. For `z ≥ 1` the square root is `0`, so the growth is `1`: those modes
-oscillate and do not grow. -/
-noncomputable def jeansGrowthExact (τ z : ℝ) : ℝ := cosh (τ * √(1 - z ^ 2)) ^ 2
+/-- The cutoff prescription for the power of a 4D mode with `z = K/K_J`. For `z ≤ 1` it is the
+linear growth from rest, `cosh²(τ√(1 − z²))`. For `z ≥ 1` the square root is `0`, so the weight is
+`1`. That part is a modelling choice: from rest, the fluid equation gives `cos²(τ√(z² − 1))` there
+(`fluidGrowth`). -/
+noncomputable def jeansGrowthCutoff (τ z : ℝ) : ℝ := cosh (τ * √(1 - z ^ 2)) ^ 2
 
 /-- The projection of Eq. (48) with growth: `I(y) = ∫ (1 + x²)⁻² F(y√(1 + x²)) dx`,
 `y = k/k_J`. Without growth, `I = π/2`. -/
 noncomputable def jeansProjected (τ y : ℝ) : ℝ :=
-  ∫ x : ℝ, 1 / (1 + x ^ 2) ^ 2 * jeansGrowthExact τ (y * √(1 + x ^ 2))
+  ∫ x : ℝ, 1 / (1 + x ^ 2) ^ 2 * jeansGrowthCutoff τ (y * √(1 + x ^ 2))
 
-theorem jeansGrowthExact_of_one_le {τ z : ℝ} (hz : 1 ≤ z) : jeansGrowthExact τ z = 1 := by
+theorem jeansGrowthCutoff_of_one_le {τ z : ℝ} (hz : 1 ≤ z) : jeansGrowthCutoff τ z = 1 := by
   have h : 1 - z ^ 2 ≤ 0 := by nlinarith
-  simp [jeansGrowthExact, sqrt_eq_zero'.2 h]
+  simp [jeansGrowthCutoff, sqrt_eq_zero'.2 h]
 
-/-- **Above the Jeans scale nothing happens.** For `y ≥ 1`, every 4D mode in the projection has
-`K ≥ k ≥ k_J`, so `I(y) = π/2`, the value without growth. -/
+/-- **With the cutoff, `I` is constant above the Jeans scale.** For `y ≥ 1`, every 4D mode in the
+projection has `K ≥ k ≥ k_J`, so `I(y) = π/2`, the value without growth. -/
 theorem jeansProjected_of_one_le {τ y : ℝ} (hy : 1 ≤ y) : jeansProjected τ y = π / 2 := by
   rw [← integral_univ_inv_one_add_sq_sq, jeansProjected]
   congr 1
   ext x
   have hx : 1 ≤ √(1 + x ^ 2) := by
     exact (le_sqrt zero_le_one (by positivity)).2 (by nlinarith [sq_nonneg x])
-  rw [jeansGrowthExact_of_one_le (one_le_mul_of_one_le_of_one_le hy hx), mul_one]
+  rw [jeansGrowthCutoff_of_one_le (one_le_mul_of_one_le_of_one_le hy hx), mul_one]
 
-/-- **The brane spectrum is scale invariant above the Jeans scale.** For `k > k_J > 0`,
-`C · I(k/k_J)` has `n_s = 1` exactly. -/
+/-- **With the cutoff, `n_s` is exactly `1` whenever `k > k_J`.** For `C = 0` the spectrum is zero
+and the statement is only Lean's convention `0/0 = 0`. -/
 theorem spectralIndex_jeansProjected_above {C τ kJ k : ℝ} (hkJ : 0 < kJ) (hk : kJ < k) :
     spectralIndex (fun k ↦ C * jeansProjected τ (k / kJ)) k = 1 := by
   apply spectralIndex_of_eventuallyEq
@@ -201,30 +203,30 @@ theorem spectralIndex_jeansProjected_above {C τ kJ k : ℝ} (hkJ : 0 < kJ) (hk 
   filter_upwards [lt_mem_nhds hk] with x hx
   rw [hconst x hx, hconst k hk]
 
-/-! ### The total tilt budget below the Jeans scale (P1, result 3, endpoints) -/
+/-! ### The total tilt of the cutoff prescription (endpoints) -/
 
-theorem continuous_jeansGrowthExact (τ : ℝ) : Continuous (jeansGrowthExact τ) := by
-  unfold jeansGrowthExact
+theorem continuous_jeansGrowthCutoff (τ : ℝ) : Continuous (jeansGrowthCutoff τ) := by
+  unfold jeansGrowthCutoff
   fun_prop
 
 /-- The growth is at most `cosh²τ`, the growth of the mode with `z = 0`. -/
-theorem jeansGrowthExact_le (τ z : ℝ) : jeansGrowthExact τ z ≤ cosh τ ^ 2 := by
-  unfold jeansGrowthExact
+theorem jeansGrowthCutoff_le (τ z : ℝ) : jeansGrowthCutoff τ z ≤ cosh τ ^ 2 := by
+  unfold jeansGrowthCutoff
   have hs : √(1 - z ^ 2) ≤ 1 := sqrt_le_one.2 (by nlinarith [sq_nonneg z])
   have h : cosh (τ * √(1 - z ^ 2)) ≤ cosh τ := by
     rw [cosh_le_cosh, abs_mul, abs_of_nonneg (sqrt_nonneg _)]
     exact mul_le_of_le_one_right (abs_nonneg τ) hs
   exact pow_le_pow_left₀ (cosh_pos _).le h 2
 
-theorem jeansGrowthExact_nonneg (τ z : ℝ) : 0 ≤ jeansGrowthExact τ z := sq_nonneg _
+theorem jeansGrowthCutoff_nonneg (τ z : ℝ) : 0 ≤ jeansGrowthCutoff τ z := sq_nonneg _
 
 /-- **Far below the Jeans scale every mode grows fully.** As `y → 0`, `I(y) → (π/2) cosh²τ`
 (dominated convergence, with the bound `(1 + x²)⁻² cosh²τ`). -/
 theorem tendsto_jeansProjected_zero (τ : ℝ) :
     Tendsto (jeansProjected τ) (𝓝 0) (𝓝 (π / 2 * cosh τ ^ 2)) := by
   have hlim : π / 2 * cosh τ ^ 2 =
-      ∫ x : ℝ, 1 / (1 + x ^ 2) ^ 2 * jeansGrowthExact τ (0 * √(1 + x ^ 2)) := by
-    simp only [zero_mul, jeansGrowthExact, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      ∫ x : ℝ, 1 / (1 + x ^ 2) ^ 2 * jeansGrowthCutoff τ (0 * √(1 + x ^ 2)) := by
+    simp only [zero_mul, jeansGrowthCutoff, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
       zero_pow, sub_zero, sqrt_one, mul_one]
     rw [MeasureTheory.integral_mul_const, integral_univ_inv_one_add_sq_sq]
   rw [hlim]
@@ -232,20 +234,20 @@ theorem tendsto_jeansProjected_zero (τ : ℝ) :
     (fun x : ℝ ↦ 1 / (1 + x ^ 2) ^ 2 * cosh τ ^ 2)
   · refine Eventually.of_forall fun y ↦ ?_
     exact (continuous_const.div (by fun_prop) (fun x ↦ by positivity) |>.mul
-      ((continuous_jeansGrowthExact τ).comp
+      ((continuous_jeansGrowthCutoff τ).comp
         (continuous_const.mul (by fun_prop)))).aestronglyMeasurable
   · refine Eventually.of_forall fun y ↦ Eventually.of_forall fun x ↦ ?_
     rw [norm_mul, Real.norm_of_nonneg (by positivity),
-      Real.norm_of_nonneg (jeansGrowthExact_nonneg _ _)]
-    exact mul_le_mul_of_nonneg_left (jeansGrowthExact_le _ _) (by positivity)
+      Real.norm_of_nonneg (jeansGrowthCutoff_nonneg _ _)]
+    exact mul_le_mul_of_nonneg_left (jeansGrowthCutoff_le _ _) (by positivity)
   · exact integrable_inv_one_add_sq_sq.mul_const _
   · refine Eventually.of_forall fun x ↦ ?_
-    exact (continuous_const.mul ((continuous_jeansGrowthExact τ).comp
+    exact (continuous_const.mul ((continuous_jeansGrowthCutoff τ).comp
       (continuous_id.mul continuous_const))).tendsto 0
 
-/-- **The tilt budget (P1, result 3, endpoints).** `ln I(1) − ln I(y) → −2 ln cosh τ` as
+/-- **The tilt budget of the cutoff prescription, endpoints.** `ln I(1) − ln I(y) → −2 ln cosh τ` as
 `y → 0`: between the far infrared and the Jeans scale the brane spectrum falls by exactly
-`cosh²τ`, so the instability has a total red tilt of `2 ln cosh τ ≈ τ²` to spend. -/
+`cosh²τ`. The fluid falls further (`fluid_drop_lt`). -/
 theorem tendsto_log_jeansProjected_budget (τ : ℝ) :
     Tendsto (fun y ↦ log (jeansProjected τ 1) - log (jeansProjected τ y)) (𝓝 0)
       (𝓝 (-2 * log (cosh τ))) := by
@@ -257,10 +259,10 @@ theorem tendsto_log_jeansProjected_budget (τ : ℝ) :
   push_cast
   ring
 
-/-! ### The tilt budget as an integral (P1, result 3)
+/-! ### The tilt budget of the cutoff prescription as an integral
 
 The growth `F(z) = cosh²(τ√(1 − z²))` has a kink at `z = ±1`, where its slope jumps from
-`∓2τ²` to `0`. It is still Lipschitz, with constant `2τ² cosh²τ` (`abs_jeansGrowthExact_sub_le`),
+`∓2τ²` to `0`. It is still Lipschitz, with constant `2τ² cosh²τ` (`abs_jeansGrowthCutoff_sub_le`),
 and in the projection the kink sits at only two values of `x`. So the derivative passes under
 the integral (`hasDerivAt_jeansProjected`), `I` is differentiable everywhere, and the
 fundamental theorem of calculus applies to `ln I`. -/
@@ -281,11 +283,11 @@ theorem abs_sinh_le (a : ℝ) : |sinh a| ≤ |a| * cosh a := by
       exact hx.2.le) 0 ⟨le_rfl, hb0⟩ b ⟨hb0, le_rfl⟩ hb0
   simpa [mul_comm] using h
 
-theorem jeansGrowthExact_of_one_le_sq {τ z : ℝ} (hz : 1 ≤ z ^ 2) : jeansGrowthExact τ z = 1 := by
-  simp [jeansGrowthExact, sqrt_eq_zero'.2 (by linarith : 1 - z ^ 2 ≤ 0)]
+theorem jeansGrowthCutoff_of_one_le_sq {τ z : ℝ} (hz : 1 ≤ z ^ 2) : jeansGrowthCutoff τ z = 1 := by
+  simp [jeansGrowthCutoff, sqrt_eq_zero'.2 (by linarith : 1 - z ^ 2 ≤ 0)]
 
-theorem hasDerivAt_jeansGrowthExact {τ z : ℝ} (hz : z ^ 2 < 1) :
-    HasDerivAt (jeansGrowthExact τ)
+theorem hasDerivAt_jeansGrowthCutoff {τ z : ℝ} (hz : z ^ 2 < 1) :
+    HasDerivAt (jeansGrowthCutoff τ)
       (-(2 * τ * z * cosh (τ * √(1 - z ^ 2)) * sinh (τ * √(1 - z ^ 2)) / √(1 - z ^ 2))) z := by
   have hs : 0 < 1 - z ^ 2 := by linarith
   have hs' : 0 < √(1 - z ^ 2) := sqrt_pos.2 hs
@@ -297,7 +299,7 @@ theorem hasDerivAt_jeansGrowthExact {τ z : ℝ} (hz : z ^ 2 < 1) :
   field_simp
 
 /-- The growth is Lipschitz below the Jeans scale, with constant `2τ² cosh²τ`. -/
-theorem abs_deriv_jeansGrowthExact_le {τ z : ℝ} (hz : z ^ 2 < 1) :
+theorem abs_deriv_jeansGrowthCutoff_le {τ z : ℝ} (hz : z ^ 2 < 1) :
     |2 * τ * z * cosh (τ * √(1 - z ^ 2)) * sinh (τ * √(1 - z ^ 2)) / √(1 - z ^ 2)| ≤
       2 * τ ^ 2 * cosh τ ^ 2 := by
   have hs : 0 < 1 - z ^ 2 := by linarith
@@ -322,25 +324,25 @@ theorem abs_deriv_jeansGrowthExact_le {τ z : ℝ} (hz : z ^ 2 < 1) :
     _ = 2 * τ ^ 2 * cosh τ ^ 2 * s := by rw [sq_abs]
 
 
-theorem jeansGrowthExact_neg (τ z : ℝ) : jeansGrowthExact τ (-z) = jeansGrowthExact τ z := by
-  simp [jeansGrowthExact]
+theorem jeansGrowthCutoff_neg (τ z : ℝ) : jeansGrowthCutoff τ (-z) = jeansGrowthCutoff τ z := by
+  simp [jeansGrowthCutoff]
 
-theorem abs_jeansGrowthExact_sub_le_Icc {τ z₁ z₂ : ℝ} (h₁ : z₁ ∈ Set.Icc (-1 : ℝ) 1)
+theorem abs_jeansGrowthCutoff_sub_le_Icc {τ z₁ z₂ : ℝ} (h₁ : z₁ ∈ Set.Icc (-1 : ℝ) 1)
     (h₂ : z₂ ∈ Set.Icc (-1 : ℝ) 1) :
-    |jeansGrowthExact τ z₁ - jeansGrowthExact τ z₂| ≤ 2 * τ ^ 2 * cosh τ ^ 2 * |z₁ - z₂| := by
+    |jeansGrowthCutoff τ z₁ - jeansGrowthCutoff τ z₂| ≤ 2 * τ ^ 2 * cosh τ ^ 2 * |z₁ - z₂| := by
   set K := 2 * τ ^ 2 * cosh τ ^ 2
-  have hcont := (continuous_jeansGrowthExact τ).continuousOn (s := Set.Icc (-1 : ℝ) 1)
+  have hcont := (continuous_jeansGrowthCutoff τ).continuousOn (s := Set.Icc (-1 : ℝ) 1)
   have hsq : ∀ x ∈ interior (Set.Icc (-1 : ℝ) 1), x ^ 2 < 1 := fun x hx ↦ by
     rw [interior_Icc] at hx
     nlinarith [hx.1, hx.2]
-  have hdiff : DifferentiableOn ℝ (jeansGrowthExact τ) (interior (Set.Icc (-1 : ℝ) 1)) :=
-    fun x hx ↦ (hasDerivAt_jeansGrowthExact (hsq x hx)).differentiableAt.differentiableWithinAt
-  have hbd : ∀ x ∈ interior (Set.Icc (-1 : ℝ) 1), |deriv (jeansGrowthExact τ) x| ≤ K :=
+  have hdiff : DifferentiableOn ℝ (jeansGrowthCutoff τ) (interior (Set.Icc (-1 : ℝ) 1)) :=
+    fun x hx ↦ (hasDerivAt_jeansGrowthCutoff (hsq x hx)).differentiableAt.differentiableWithinAt
+  have hbd : ∀ x ∈ interior (Set.Icc (-1 : ℝ) 1), |deriv (jeansGrowthCutoff τ) x| ≤ K :=
     fun x hx ↦ by
-      rw [(hasDerivAt_jeansGrowthExact (hsq x hx)).deriv, abs_neg]
-      exact abs_deriv_jeansGrowthExact_le (hsq x hx)
+      rw [(hasDerivAt_jeansGrowthCutoff (hsq x hx)).deriv, abs_neg]
+      exact abs_deriv_jeansGrowthCutoff_le (hsq x hx)
   have key : ∀ a ∈ Set.Icc (-1 : ℝ) 1, ∀ b ∈ Set.Icc (-1 : ℝ) 1, a ≤ b →
-      |jeansGrowthExact τ b - jeansGrowthExact τ a| ≤ K * |b - a| := fun a ha b hb hab ↦ by
+      |jeansGrowthCutoff τ b - jeansGrowthCutoff τ a| ≤ K * |b - a| := fun a ha b hb hab ↦ by
     have hu := (convex_Icc (-1 : ℝ) 1).image_sub_le_mul_sub_of_deriv_le hcont hdiff
       (fun x hx ↦ (le_abs_self _).trans (hbd x hx)) a ha b hb hab
     have hl := (convex_Icc (-1 : ℝ) 1).mul_sub_le_image_sub_of_le_deriv hcont hdiff
@@ -352,54 +354,54 @@ theorem abs_jeansGrowthExact_sub_le_Icc {τ z₁ z₂ : ℝ} (h₁ : z₁ ∈ Se
   · exact key z₂ h₂ z₁ h₁ h
 
 /-- **The growth is Lipschitz**, with constant `2τ² cosh²τ`, across the kink at `z = ±1`. -/
-theorem abs_jeansGrowthExact_sub_le (τ z₁ z₂ : ℝ) :
-    |jeansGrowthExact τ z₁ - jeansGrowthExact τ z₂| ≤ 2 * τ ^ 2 * cosh τ ^ 2 * |z₁ - z₂| := by
+theorem abs_jeansGrowthCutoff_sub_le (τ z₁ z₂ : ℝ) :
+    |jeansGrowthCutoff τ z₁ - jeansGrowthCutoff τ z₂| ≤ 2 * τ ^ 2 * cosh τ ^ 2 * |z₁ - z₂| := by
   set c : ℝ → ℝ := fun z ↦ max (min z 1) (-1)
-  have hc : ∀ z, jeansGrowthExact τ z = jeansGrowthExact τ (c z) := fun z ↦ by
+  have hc : ∀ z, jeansGrowthCutoff τ z = jeansGrowthCutoff τ (c z) := fun z ↦ by
     simp only [c]
     rcases le_total z 1 with h1 | h1
     · rcases le_total z (-1) with h2 | h2
-      · rw [min_eq_left h1, max_eq_right h2, jeansGrowthExact_of_one_le_sq (by nlinarith),
-          jeansGrowthExact_of_one_le_sq (by norm_num)]
+      · rw [min_eq_left h1, max_eq_right h2, jeansGrowthCutoff_of_one_le_sq (by nlinarith),
+          jeansGrowthCutoff_of_one_le_sq (by norm_num)]
       · rw [min_eq_left h1, max_eq_left h2]
-    · rw [min_eq_right h1, max_eq_left (by norm_num), jeansGrowthExact_of_one_le h1,
-        jeansGrowthExact_of_one_le le_rfl]
+    · rw [min_eq_right h1, max_eq_left (by norm_num), jeansGrowthCutoff_of_one_le h1,
+        jeansGrowthCutoff_of_one_le le_rfl]
   have hmem : ∀ z, c z ∈ Set.Icc (-1 : ℝ) 1 := fun z ↦
     ⟨le_max_right _ _, max_le (min_le_right _ _) (by norm_num)⟩
   have hlip : |c z₁ - c z₂| ≤ |z₁ - z₂| :=
     (abs_max_sub_max_le_abs _ _ _).trans <|
       (abs_min_sub_min_le_max _ _ _ _).trans (by simp)
   rw [hc z₁, hc z₂]
-  exact (abs_jeansGrowthExact_sub_le_Icc (hmem z₁) (hmem z₂)).trans
+  exact (abs_jeansGrowthCutoff_sub_le_Icc (hmem z₁) (hmem z₂)).trans
     (mul_le_mul_of_nonneg_left hlip (by positivity))
 
-theorem differentiableAt_jeansGrowthExact {τ z : ℝ} (hz : z ^ 2 ≠ 1) :
-    DifferentiableAt ℝ (jeansGrowthExact τ) z := by
+theorem differentiableAt_jeansGrowthCutoff {τ z : ℝ} (hz : z ^ 2 ≠ 1) :
+    DifferentiableAt ℝ (jeansGrowthCutoff τ) z := by
   rcases hz.lt_or_gt with h | h
-  · exact (hasDerivAt_jeansGrowthExact h).differentiableAt
+  · exact (hasDerivAt_jeansGrowthCutoff h).differentiableAt
   · refine (differentiableAt_const (1 : ℝ)).congr_of_eventuallyEq ?_
     filter_upwards [(isOpen_lt continuous_const (continuous_pow 2)).mem_nhds h] with x hx
-    exact jeansGrowthExact_of_one_le_sq (le_of_lt hx)
+    exact jeansGrowthCutoff_of_one_le_sq (le_of_lt hx)
 
-theorem one_le_jeansGrowthExact (τ z : ℝ) : 1 ≤ jeansGrowthExact τ z :=
+theorem one_le_jeansGrowthCutoff (τ z : ℝ) : 1 ≤ jeansGrowthCutoff τ z :=
   one_le_pow₀ (one_le_cosh _)
 
 theorem integrable_jeansProjected (τ y : ℝ) :
-    Integrable fun x : ℝ ↦ 1 / (1 + x ^ 2) ^ 2 * jeansGrowthExact τ (y * √(1 + x ^ 2)) := by
+    Integrable fun x : ℝ ↦ 1 / (1 + x ^ 2) ^ 2 * jeansGrowthCutoff τ (y * √(1 + x ^ 2)) := by
   refine (integrable_inv_one_add_sq_sq.mul_const (cosh τ ^ 2)).mono' ?_ ?_
   · exact (continuous_const.div (by fun_prop) (fun x ↦ by positivity) |>.mul
-      ((continuous_jeansGrowthExact τ).comp
+      ((continuous_jeansGrowthCutoff τ).comp
         (continuous_const.mul (by fun_prop)))).aestronglyMeasurable
   · refine Eventually.of_forall fun x ↦ ?_
     rw [norm_mul, Real.norm_of_nonneg (by positivity),
-      Real.norm_of_nonneg (jeansGrowthExact_nonneg _ _)]
-    exact mul_le_mul_of_nonneg_left (jeansGrowthExact_le _ _) (by positivity)
+      Real.norm_of_nonneg (jeansGrowthCutoff_nonneg _ _)]
+    exact mul_le_mul_of_nonneg_left (jeansGrowthCutoff_le _ _) (by positivity)
 
 /-- The brane spectrum never falls below its value without growth. -/
 theorem pi_div_two_le_jeansProjected (τ y : ℝ) : π / 2 ≤ jeansProjected τ y := by
   rw [← integral_univ_inv_one_add_sq_sq, jeansProjected]
   refine integral_mono integrable_inv_one_add_sq_sq (integrable_jeansProjected τ y) fun x ↦ ?_
-  exact le_mul_of_one_le_right (by positivity) (one_le_jeansGrowthExact _ _)
+  exact le_mul_of_one_le_right (by positivity) (one_le_jeansGrowthCutoff _ _)
 
 
 /-- **The brane spectrum is differentiable**, at every `y`. The growth has a kink at `z = 1`, but
@@ -408,7 +410,7 @@ Lipschitz, so the derivative passes under the integral. -/
 theorem hasDerivAt_jeansProjected (τ y₀ : ℝ) :
     HasDerivAt (jeansProjected τ)
       (∫ x : ℝ, 1 / (1 + x ^ 2) ^ 2 *
-        (deriv (jeansGrowthExact τ) (y₀ * √(1 + x ^ 2)) * √(1 + x ^ 2))) y₀ := by
+        (deriv (jeansGrowthCutoff τ) (y₀ * √(1 + x ^ 2)) * √(1 + x ^ 2))) y₀ := by
   set K := 2 * τ ^ 2 * cosh τ ^ 2
   have hK : 0 ≤ K := by positivity
   have hws : ∀ x : ℝ, 1 / (1 + x ^ 2) ^ 2 * √(1 + x ^ 2) ≤ (1 + x ^ 2)⁻¹ := fun x ↦ by
@@ -419,7 +421,7 @@ theorem hasDerivAt_jeansProjected (τ y₀ : ℝ) :
     rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity), he]
     exact hs
   refine (hasDerivAt_integral_of_dominated_loc_of_lip (F := fun y x ↦
-      1 / (1 + x ^ 2) ^ 2 * jeansGrowthExact τ (y * √(1 + x ^ 2)))
+      1 / (1 + x ^ 2) ^ 2 * jeansGrowthCutoff τ (y * √(1 + x ^ 2)))
     (bound := fun x ↦ K * (1 + x ^ 2)⁻¹) Filter.univ_mem ?_ (integrable_jeansProjected τ y₀) ?_
     ?_ (integrable_inv_one_add_sq.const_mul K) ?_).2
   · exact Eventually.of_forall fun y ↦ (integrable_jeansProjected τ y).aestronglyMeasurable
@@ -432,17 +434,17 @@ theorem hasDerivAt_jeansProjected (τ y₀ : ℝ) :
     rw [Real.dist_eq, Real.dist_eq, Real.coe_nnabs, ← mul_sub, abs_mul, abs_of_pos hw,
       abs_of_nonneg hb]
     calc 1 / (1 + x ^ 2) ^ 2 *
-          |jeansGrowthExact τ (y₁ * √(1 + x ^ 2)) - jeansGrowthExact τ (y₂ * √(1 + x ^ 2))|
+          |jeansGrowthCutoff τ (y₁ * √(1 + x ^ 2)) - jeansGrowthCutoff τ (y₂ * √(1 + x ^ 2))|
         ≤ 1 / (1 + x ^ 2) ^ 2 * (K * (√(1 + x ^ 2) * |y₁ - y₂|)) := by
           gcongr
-          refine (abs_jeansGrowthExact_sub_le _ _ _).trans_eq ?_
+          refine (abs_jeansGrowthCutoff_sub_le _ _ _).trans_eq ?_
           rw [← sub_mul, abs_mul, abs_of_nonneg (sqrt_nonneg _), mul_comm |y₁ - y₂|]
       _ = K * (1 / (1 + x ^ 2) ^ 2 * √(1 + x ^ 2)) * |y₁ - y₂| := by ring
       _ ≤ K * (1 + x ^ 2)⁻¹ * |y₁ - y₂| := by gcongr; exact hws x
   · -- the kink is hit only where `y₀² (1 + x²) = 1`: at most two points
     by_cases hy : y₀ = 0
     · refine Eventually.of_forall fun x ↦ ?_
-      have hd := differentiableAt_jeansGrowthExact (τ := τ) (z := y₀ * √(1 + x ^ 2))
+      have hd := differentiableAt_jeansGrowthCutoff (τ := τ) (z := y₀ * √(1 + x ^ 2))
         (by simp [hy])
       have h := (hd.hasDerivAt.comp y₀ ((hasDerivAt_id' y₀).mul_const (√(1 + x ^ 2)))).const_mul
         (1 / (1 + x ^ 2) ^ 2)
@@ -463,9 +465,9 @@ theorem hasDerivAt_jeansProjected (τ y₀ : ℝ) :
       rcases sq_eq_sq_iff_eq_or_eq_neg.1 (hx2.trans (sq_sqrt hc).symm) with h' | h'
       · exact hxs (by simp [h'])
       · exact hxs (by simp [h'])
-    change HasDerivAt (fun y ↦ 1 / (1 + x ^ 2) ^ 2 * jeansGrowthExact τ (y * √(1 + x ^ 2)))
-      (1 / (1 + x ^ 2) ^ 2 * (deriv (jeansGrowthExact τ) (y₀ * √(1 + x ^ 2)) * √(1 + x ^ 2))) y₀
-    have h := ((differentiableAt_jeansGrowthExact (τ := τ) hz).hasDerivAt.comp y₀
+    change HasDerivAt (fun y ↦ 1 / (1 + x ^ 2) ^ 2 * jeansGrowthCutoff τ (y * √(1 + x ^ 2)))
+      (1 / (1 + x ^ 2) ^ 2 * (deriv (jeansGrowthCutoff τ) (y₀ * √(1 + x ^ 2)) * √(1 + x ^ 2))) y₀
+    have h := ((differentiableAt_jeansGrowthCutoff (τ := τ) hz).hasDerivAt.comp y₀
       ((hasDerivAt_id' y₀).mul_const (√(1 + x ^ 2)))).const_mul (1 / (1 + x ^ 2) ^ 2)
     convert h using 1
     · rfl
@@ -492,10 +494,10 @@ theorem abs_jeansProjected_sub_le (τ y₁ y₂ : ℝ) :
       rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity), he]
       exact hs
     calc 1 / (1 + x ^ 2) ^ 2 *
-          |jeansGrowthExact τ (y₁ * √(1 + x ^ 2)) - jeansGrowthExact τ (y₂ * √(1 + x ^ 2))|
+          |jeansGrowthCutoff τ (y₁ * √(1 + x ^ 2)) - jeansGrowthCutoff τ (y₂ * √(1 + x ^ 2))|
         ≤ 1 / (1 + x ^ 2) ^ 2 * (K * (√(1 + x ^ 2) * |y₁ - y₂|)) := by
           gcongr
-          refine (abs_jeansGrowthExact_sub_le _ _ _).trans_eq ?_
+          refine (abs_jeansGrowthCutoff_sub_le _ _ _).trans_eq ?_
           rw [← sub_mul, abs_mul, abs_of_nonneg (sqrt_nonneg _), mul_comm |y₁ - y₂|]
       _ = K * (1 / (1 + x ^ 2) ^ 2 * √(1 + x ^ 2)) * |y₁ - y₂| := by ring
       _ ≤ K * (1 + x ^ 2)⁻¹ * |y₁ - y₂| := by gcongr
@@ -540,8 +542,8 @@ theorem integral_spectralIndex_jeansProjected (τ : ℝ) {a b : ℝ} (ha : 0 < a
   exact div_le_div₀ (by positivity) (abs_deriv_jeansProjected_le τ y) (by positivity)
     (pi_div_two_le_jeansProjected τ y)
 
-/-- **The tilt budget (P1, result 3).** The total tilt of the brane spectrum over all scales,
-`∫₀^b (n_s − 1) d ln y` for any `b ≥ 1`, is exactly `−2 ln cosh τ`, as an improper integral
+/-- **The tilt budget of the cutoff prescription.** The total tilt of the brane spectrum over all
+scales, `∫₀^b (n_s − 1) d ln y` for any `b ≥ 1`, is exactly `−2 ln cosh τ`, as an improper integral
 at `y → 0⁺`. -/
 theorem tendsto_integral_spectralIndex_jeansProjected (τ : ℝ) {b : ℝ} (hb : 1 ≤ b) :
     Tendsto (fun a ↦ ∫ y in a..b, (spectralIndex (jeansProjected τ) y - 1) / y) (𝓝[>] 0)
@@ -565,7 +567,7 @@ theorem spectralIndex_jeansBrane {C τ kJ : ℝ} (hC : C ≠ 0) (hkJ : kJ ≠ 0)
   rw [spectralIndex, spectralIndex, h.deriv]
   field_simp
 
-/-- **The tilt budget in `k` (P1, result 3).** For the brane spectrum `C · I(k/k_J)`,
+/-- **The tilt budget in `k`, cutoff prescription.** For the spectrum `C · I(k/k_J)`,
 `∫₀^b (n_s − 1) d ln k = −2 ln cosh τ` for any `b ≥ k_J`, as an improper integral at
 `k → 0⁺`. All of it is spent below the Jeans scale. -/
 theorem tendsto_integral_spectralIndex_jeansBrane {C τ kJ b : ℝ} (hC : C ≠ 0) (hkJ : 0 < kJ)

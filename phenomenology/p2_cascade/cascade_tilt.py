@@ -27,7 +27,8 @@ Usage:  uv run python p2_cascade/cascade_tilt.py      (from phenomenology/)
 import numpy as np
 from scipy.integrate import quad
 
-# Planck 2018; same numbers and sources as p1_jeans/jeans_tilt.py.
+# Planck 2018 X values, for an approximate diagnostic of the counterfactual in Part B. n_s is from LCDM
+# without running, alpha_s from LCDM + running. p1_jeans/jeans_tilt.py uses the pair from LCDM + running.
 NS, SIG_NS = 0.9649, 0.0042
 ALPHA, SIG_ALPHA = -0.0045, 0.0067
 BETA, SIG_BETA = 0.022, 0.012

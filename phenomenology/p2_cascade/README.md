@@ -1,23 +1,24 @@
 # P2: red tilt from cascading gravity
 
-Pathway P2 of [`docs/TESTABILITY.md`](../../docs/TESTABILITY.md). Sec. 5 of the paper argues
-that a red tilt means "the amplitude of 5D bulk graviton propagator, which enters in
-Eq. (43), is getting stronger in the IR". It proposes cascading gravity (de Rham et al.,
-arXiv:0711.2072) as the mechanism. In that model the 5D bulk is a 4-brane in a 6D bulk. Above
-the length `M₅³/M₆⁴`, the scalar for the 4-brane's motion in 6D becomes weakly coupled and
-"boosts the strength of the gravitational exchange amplitude". This note checks that claim at
-linear order, for the paper's own observable. Run the numbers with
+Pathway P2 of [`docs/TESTABILITY.md`](../../docs/TESTABILITY.md). Sec. 5 of the paper argues that a
+red tilt means "the amplitude of 5D bulk graviton propagator, which enters in Eq. (43), is getting
+stronger in the IR". It gives cascading gravity (de Rham et al., arXiv:0711.2072) as an example of a
+possible mechanism, and leaves the calculation to future work. In that model the 5D bulk is a
+4-brane in a 6D bulk. Above the length `M₅³/M₆⁴`, the scalar for the 4-brane's motion in 6D becomes
+weakly coupled and "boosts the strength of the gravitational exchange amplitude". This note checks
+that claim at linear order, for the paper's own observable. Run the numbers with
 
 ```bash
 cd phenomenology && uv run python p2_cascade/cascade_tilt.py
 ```
 
 **Result.** In its linear form, P2 does not pass gate G1. The boost is real for the Newtonian
-potential `g₀₀`, but the paper's curvature perturbation is the spatial potential: `ζ = -Φ₄` is
-read off `g_ab` (Eqs. 42, 47). For that potential the extra polarization adds nothing for
-radiation and makes it weaker for any other gas. The 6D propagator also weakens gravity in the
-infrared. Both effects are blue, so with `M7.3` the brane spectrum has `n_s > 1` at every scale,
-for every `M₆`. The mechanism has the wrong sign. It is not a matter of the wrong size.
+potential `g₀₀`, but the paper's curvature perturbation is the spatial potential: `ζ = -Φ₄` is read
+off `g_ab` (Eqs. 42, 47). For that potential the extra polarization adds nothing for radiation and
+makes it weaker for any other gas. The 6D propagator also weakens gravity in the infrared. Both
+effects are blue, so with `M7.3` the brane spectrum fits no `n_s < 1`, for any `M₆`
+(`ObsData.not_fits_cascade_projected`, with the projection of Eq. (48)). The mechanism has the wrong
+sign. It is not a matter of the wrong size.
 
 ## 1. Linear cascading gravity for bulk sources
 
@@ -73,12 +74,12 @@ nondecreasing in `K`. With Eq. (48) the brane spectrum is
 
   `Δ²_ζ(k) ∝ ∫ dx (1 + x²)⁻² G(k√(1 + x²)) M(k√(1 + x²)/T)`.
 
-`M` is strictly increasing (`thermalM_lt_of_norm_lt`), and `G` is nondecreasing. So the
-integrand increases with `k` at every `x`, and `n_s > 1` at every `k`, whatever `m`, `M₆`, `c²`
-and the screening profile. The script checks this numerically. It finds `n_s − 1 > 0` over
-`c² ∈ {0, 1/4}`, `m/K_V ∈ [0, 10]`, screening profiles `s = 1/(1 + (K/K_V)^q)` with
-`q ∈ [0.5, 3]`, and six decades of `k`. For the radiation atmosphere with `m` near the pivot,
-`n_s − 1` is of order 1: strongly blue.
+`M` is strictly increasing (`thermalM_lt_of_norm_lt`), and `G` is nondecreasing. So the integrand
+increases with `k` at every `x`, and the spectrum is never red, whatever `m`, `M₆`, `c² ≤ 1/4` and
+the screening profile, as long as `s(K)` decreases with `K`. The script checks this numerically. It
+finds `n_s − 1 > 0` over `c² ∈ {0, 1/4}`, `m/K_V ∈ [0, 10]`, screening profiles `s = 1/(1 +
+(K/K_V)^q)` with `q ∈ [0.5, 3]`, and six decades of `k`. For the radiation atmosphere with `m` near
+the pivot, `n_s − 1` is of order 1: strongly blue.
 
 ## 4. What an infrared boost would have to look like
 
@@ -119,7 +120,7 @@ At linear order, cascading gravity makes the paper's `ζ` weaker in the infrared
 Two things cause this. The 6D propagator softens. The extra polarization couples only to the
 stress-tensor trace, which vanishes for the radiation atmosphere and lowers `ζ` for any other
 gas with `ρ ≥ 4p`. The result is a blue spectrum at every scale for every `M₆`. **P2 in this
-form is ruled out**, and the reason is the sign. That is stronger than P1, which failed on shape.
+form is ruled out**, and the reason is the sign. P1 is different: its tilt is red, and it is open.
 
 ## 6. Assumptions
 
@@ -157,9 +158,11 @@ Sections 2 and 3 are proved, with `G` taken as a definition (the physics input o
 - `cascadeG_monotoneOn`, `ObsData.not_fits_cascade`: the instance
   `G = (K/(K + m))²·exp(−Lσ(K))`, for every `m ≥ 0`, `L ≥ 0` and differentiable antitone `σ`.
 
-As in the earlier files, the Lean spectrum is `C·M(k/s)` times the factor. The projection
-integral over `x` is not formalized. It preserves the conclusion because the integrand increases
-with `k` pointwise (Sec. 3).
+Those spectra are `C·M(k/s)` times the factor, before the projection. On the brane (`Projection.lean`):
+
+- `ObsData.not_fits_thermal_mul_projected`: the projection of `M·G` fits no release with `n_s < 1`, for
+  measurable `G` with values in `[0, 1]` that is nondecreasing on `(0, ∞)`.
+- `ObsData.not_fits_cascade_projected`: the instance above, for measurable, nonnegative, antitone `σ`.
 
 Part B (`Boost.lean`), for the unprojected step `C·exp(B/(1 + u))`, `u = (K/K_V)^q`:
 

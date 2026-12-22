@@ -5,18 +5,19 @@ public import HolographicUniverse.ScaleInvariance
 @[expose] public section
 
 /-!
-# No local, static extension gives the observed tilt (P4)
+# Extensions whose tilt is a sum of power laws (P4)
 
 The paper imprints every mode at one moment: the brane's static equilibrium with its thermal
-atmosphere, at `(a_b, T_b)` (Sec. 4). A cooling atmosphere then changes only the amplitude, not
-the shape. Within that mechanism, an extension changes the shape through physics with some scale
-`s` (a Jeans length, a crossover scale, a correlation length). If that physics is local, the
-spectrum is analytic in `k²` near `k = 0`. Near the pivot, the tilt is then a sum of power laws
+atmosphere, at `(a_b, T_b)` (Sec. 4). An extension can change the shape through physics with some
+scale `s` (a Jeans length, a crossover scale, a correlation length). Take the case where, near the
+pivot, the tilt is a finite sum of power laws:
 
-  `n_s(k) − 1 = Σᵢ cᵢ (k/sᵢ)^{pᵢ}`,   with `pᵢ = 2, 4, …` (`powerTilt`).
+  `n_s(k) − 1 = Σᵢ cᵢ (k/sᵢ)^{pᵢ}`,   (`powerTilt`).
 
-The thermal spectrum itself is one such term: blue, `p = 2` (`spectralIndex_thermal_gt_one`,
-`SecondOrder.lean`). P1 and P2 were two choices of the other terms.
+The motivation is a spectrum analytic in `k²`: well below its physical scale, its tilt starts at
+`k²` or higher. The theorems need the sum to be exact near the pivot.
+
+At leading order the thermal spectrum is one such term: blue, `p = 2` (`SecondOrder.lean`).
 
 * `runningIndex P k = k · d n_s/dk`, i.e. `α_s = d n_s / d ln k`.
 * `runningIndex_of_tilt`: if the tilt is `Σᵢ cᵢ (k/sᵢ)^{pᵢ}` near `k`, then
@@ -28,24 +29,21 @@ The thermal spectrum itself is one such term: blue, `p = 2` (`spectralIndex_ther
   `planck2018Running` is Planck 2018 VI, ΛCDM + `dn_s/d ln k`, TT,TE,EE+lowE+lensing:
   `n_s = 0.9641 ± 0.0044`, `α_s = −0.0045 ± 0.0067`.
 * `RunningData.not_fits_of_tilt`: no such spectrum fits if `q (n_s,hi − 1) < α_s,lo`.
-* `planck2018Running_not_fits_tilt`: for Planck 2018, every `q ≥ 0.36` is excluded. **The data
-  need the red part of the tilt to be nearly scale free.**
-* `planck2018Running_not_fits_local`: `q = 2`, the local case. A fit at the observed `n_s` would
-  need `α_s ≤ −0.063`, against `−0.0045 ± 0.0067` (8.7σ).
+* `planck2018Running_not_fits_tilt`: for Planck 2018, every `q ≥ 0.36` is excluded. Within
+  this class, the data need the red part of the tilt to be nearly scale free.
+* `planck2018Running_not_fits_local`: `q = 2`, the case motivated by analytic spectra. A fit
+  at the observed `n_s` would need `α_s ≤ −0.063`, against `−0.0045 ± 0.0067` (8.7σ).
 
 **What is assumed** (as hypotheses): the form of the tilt near the pivot, and the sign
-condition. The form is the physics input. It is exact for a finite sum of power laws, and the
-leading behaviour of any spectrum analytic in `k²`. The thermal term enters at its leading order
-`∝ κ²`.
+condition. The form is the physics input. A spectrum analytic in `k²` has it only approximately.
+The thermal term enters at its leading order `∝ κ²`.
 
-**What is not covered.** A tilt whose terms break the sign condition: a red term with `p < q`,
-or a blue term with `p > q`. In the local case this is a red `k²` term cancelled by a blue `k⁴`
-term, so `α_s = 0` at the pivot because the tilt has an extremum there. That is a feature tuned
-to the pivot, like P1's window. Two routes leave the class entirely:
-1. modes imprinted at different times (for example at horizon exit), which replaces the paper's
-   single static equilibrium;
-2. scale-free, long-range correlations in the atmosphere (a power `p ≈ 0`, an anomalous
-   dimension), which local physics does not give.
+**What is not covered.** A tilt whose terms break the sign condition: a red term with `p < q`, or a
+blue term with `p > q`. Analyticity in `k²` does not exclude it: `−0.068u² + 0.033u⁴`, with `u =
+k/k_*`, has the observed `n_s` and `α_s` at the pivot. Nor does the theorem cover a pivot near or
+above the physical scale, where the leading terms do not describe the spectrum. So this is not an
+exclusion of every local extension (`phenomenology/p1_jeans/` has an example that can match
+`n_s` and `α_s`).
 -/
 
 namespace WhiteHole
@@ -150,8 +148,8 @@ noncomputable def planck2018Running : RunningData where
   ns_le := by norm_num
   as_le := by norm_num
 
-/-- **Planck 2018 needs a nearly scale-free red tilt.** Every `q ≥ 0.36` is excluded: no tilt
-with red terms of power `≥ q` and blue terms of power `≤ q` fits. -/
+/-- **Within this class, Planck 2018 needs a nearly scale-free red tilt.** Every `q ≥ 0.36` is
+excluded: no tilt with red terms of power `≥ q` and blue terms of power `≤ q` fits. -/
 theorem planck2018Running_not_fits_tilt {ι : Type*} {S : Finset ι} {c s p : ι → ℝ}
     {P : ℝ → ℝ} {q : ℝ} (hq : 0.36 ≤ q) (hs : ∀ i ∈ S, 0 < s i)
     (hsign : ∀ i ∈ S, (p i - q) * c i ≤ 0)
@@ -160,7 +158,7 @@ theorem planck2018Running_not_fits_tilt {ι : Type*} {S : Finset ι} {c s p : ι
   planck2018Running.not_fits_of_tilt (by linarith) (by norm_num [planck2018Running]; linarith)
     hs hsign hP
 
-/-- **Local extensions, Planck 2018.** Red terms with `pᵢ ≥ 2` (any local physics) and blue terms
+/-- **The case `q = 2`, Planck 2018.** Red terms with `pᵢ ≥ 2` and blue terms
 with `pᵢ ≤ 2` (the thermal `κ²` term) never fit. A fit to `n_s` alone would force
 `α_s ≤ 2 (n_s − 1) ≤ −0.063`. -/
 theorem planck2018Running_not_fits_local {ι : Type*} {S : Finset ι} {c s p : ι → ℝ}
@@ -169,7 +167,7 @@ theorem planck2018Running_not_fits_local {ι : Type*} {S : Finset ι} {c s p : �
     ¬ planck2018Running.Fits P :=
   planck2018Running_not_fits_tilt (by norm_num) hs hsign hP
 
-/-- **The local running bound at the observed tilt.** With `n_s ≤ 0.9685`, a local tilt has
+/-- **The running bound for `q = 2` at the observed tilt.** With `n_s ≤ 0.9685`, such a tilt has
 `α_s ≤ −0.063`. -/
 theorem runningIndex_le_local_planck2018 {ι : Type*} {S : Finset ι} {c s p : ι → ℝ}
     {P : ℝ → ℝ} (hs : ∀ i ∈ S, 0 < s i) (hsign : ∀ i ∈ S, (p i - 2) * c i ≤ 0)

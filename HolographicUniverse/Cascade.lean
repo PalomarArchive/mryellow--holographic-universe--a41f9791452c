@@ -126,9 +126,9 @@ The converse direction. Whatever the extension, if `C·M(k/s)·G(k/s′)` fits a
 factor `G` alone must carry more than the whole observed tilt at the pivot, because the thermal
 part pushes the other way. -/
 
-/-- **Necessary condition for any extension.** If `C·M(k/s)·G(k/s′)` fits release `d`, then the
-log-slope of `G` at the pivot is below `n_s,hi − 1`: `G` must fall by more than the observed
-tilt, since `M` adds a positive tilt of its own. -/
+/-- **Necessary condition for an extra factor, before the projection.** If `C·M(k/s)·G(k/s′)` fits
+release `d`, then the log-slope of `G` at the pivot is below `n_s,hi − 1`: `G` must fall by more
+than the observed tilt, since `M` adds a positive tilt of its own. -/
 theorem ObsData.Fits.factor_slope_lt {d : ObsData} {C s s' : ℝ} {G : ℝ → ℝ} (hC : C ≠ 0)
     (hs : 0 < s) (hs' : 0 < s') (hGd : DifferentiableAt ℝ G (d.kPivot / s'))
     (hG0 : G (d.kPivot / s') ≠ 0) (h : d.Fits (fun k ↦ C * mRay (k / s) * G (k / s'))) :
